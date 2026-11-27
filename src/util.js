@@ -19,6 +19,7 @@ export const isObj = (v) => v !== null && typeof v === "object" && !Array.isArra
 
 /**
  * 일반 객체만 깊게 병합한다 (배열·함수·DOM 요소는 그대로 대입).
+ * "__proto__", "constructor", "prototype" 키는 건너뛴다 (JSON.parse로 만든 옵션이 Object.prototype을 바꾸지 못하게).
  * @param {any} target
  * @param  {...any} sources
  */
@@ -26,6 +27,7 @@ export function deepMerge(target, ...sources) {
   for (const src of sources) {
     if (!isObj(src)) continue;
     for (const k of Object.keys(src)) {
+      if (isUnsafeKey(k)) continue;
       const v = src[k];
       if (isPlain(v)) {
         if (!isPlain(target[k])) target[k] = {};
@@ -37,6 +39,9 @@ export function deepMerge(target, ...sources) {
   }
   return target;
 }
+
+/** 객체의 프로토타입을 건드릴 수 있는 키 */
+const isUnsafeKey = (k) => k === "__proto__" || k === "constructor" || k === "prototype";
 
 function isPlain(v) {
   if (!isObj(v)) return false;
@@ -79,13 +84,14 @@ export function getValue(row, key) {
   return cur;
 }
 
-/** 행에 key 값을 쓴다 (경로 키 지원, 중간 객체가 없으면 쓰지 않는다). */
+/** 행에 key 값을 쓴다 (경로 키 지원, 중간 객체가 없거나 경로에 "__proto__"·"constructor"·"prototype"이 있으면 쓰지 않고 false). */
 export function setValue(row, key, value) {
   const p = parseKeyPath(key);
   if (!p) {
     row[key] = value;
     return true;
   }
+  if (p.some(isUnsafeKey)) return false;
   let cur = row;
   for (let i = 0; i < p.length - 1; i++) {
     cur = cur[p[i]];

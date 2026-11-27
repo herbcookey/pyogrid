@@ -2,6 +2,9 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { parseKeyPath, getValue, setValue, escapeHtml, toNumber, deepMerge, deprecate } from "../../src/util.js";
 import { money } from "../../src/core/formatters.js";
 
+/** 처음의 Object.prototype 속성 이름 (오염 검사용) */
+const CLEAN_PROTO = Object.getOwnPropertyNames(Object.prototype).sort();
+
 describe("parseKeyPath / getValue / setValue", () => {
   it("일반 키는 경로가 아니다", () => {
     expect(parseKeyPath("CODE")).toBeNull();
@@ -20,6 +23,24 @@ describe("parseKeyPath / getValue / setValue", () => {
     expect(setValue(row, "companyJson['대표자명']", "김")).toBe(true);
     expect(row.companyJson.대표자명).toBe("김");
     expect(setValue(row, "none.x", 1)).toBe(false);
+  });
+  it("setValue는 경로에 __proto__·constructor·prototype이 있으면 쓰지 않고 false", () => {
+    const row = { a: { b: 1 }, list: [] };
+    try {
+      expect(setValue(row, "__proto__.polluted", "yes")).toBe(false);
+      expect(setValue(row, "a.__proto__.polluted", "yes")).toBe(false);
+      expect(setValue(row, "a['__proto__']['polluted']", "yes")).toBe(false);
+      expect(setValue(row, "constructor.prototype.polluted", "yes")).toBe(false);
+      expect(setValue(row, "list.constructor.prototype.polluted", "yes")).toBe(false);
+      expect(setValue(row, "a.prototype.x", "yes")).toBe(false);
+      expect(({}).polluted).toBeUndefined();
+      expect(Object.prototype).not.toHaveProperty("polluted");
+      expect(Object.keys(row)).toEqual(["a", "list"]);
+      expect(setValue(row, "a.b", 2)).toBe(true); // 일반 경로는 그대로
+      expect(row.a.b).toBe(2);
+    } finally {
+      delete Object.prototype.polluted;
+    }
   });
 });
 
@@ -41,6 +62,22 @@ describe("escapeHtml / toNumber / deepMerge", () => {
     const out = deepMerge({}, { body: { a: 1 }, list: [1] }, { body: { b: 2 }, columns: cols });
     expect(out).toEqual({ body: { a: 1, b: 2 }, list: [1], columns: cols });
     expect(out.columns).toBe(cols);
+  });
+  it("deepMerge는 __proto__·constructor·prototype 키를 건너뛴다 (Object.prototype을 바꾸지 못한다)", () => {
+    try {
+      const evil = JSON.parse('{"tree":{"__proto__":{"polluted":"yes"}},"constructor":{"prototype":{"polluted2":"yes"}},"prototype":{"polluted3":"yes"},"ok":1}');
+      const out = deepMerge({}, { tree: { a: 1 } }, evil);
+      expect(({}).polluted).toBeUndefined();
+      expect(({}).polluted2).toBeUndefined();
+      expect(({}).polluted3).toBeUndefined();
+      expect(Object.getPrototypeOf(out.tree)).toBe(Object.prototype);
+      expect(out).toEqual({ tree: { a: 1 }, ok: 1 });
+      expect(Object.keys(out)).toEqual(["tree", "ok"]);
+    } finally {
+      for (const k of ["polluted", "polluted2", "polluted3"]) delete Object.prototype[k];
+    }
+    // 마지막으로 Object.prototype이 깨끗한지
+    expect(Object.getOwnPropertyNames(Object.prototype).sort()).toEqual(CLEAN_PROTO);
   });
 });
 
