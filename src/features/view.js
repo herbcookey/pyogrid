@@ -51,7 +51,7 @@ export function numericValue(v) {
   if (!str) return null;
   const n = toNumber(str);
   if (n !== null) return n;
-  const s = str.replace(/[^0-9.\-]/g, "");
+  const s = str.replace(/[^0-9.-]/g, "");
   if (!/[0-9]/.test(s)) return null;
   const m = Number(s);
   return isFinite(m) ? m : null;

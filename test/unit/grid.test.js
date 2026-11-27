@@ -178,7 +178,7 @@ describe("다단 헤더와 틀 고정", () => {
     expect(fzGroup[0].style.width).toBe("50px");
     expect(scGroup[0].style.left).toBe("0px");
     expect(scGroup[0].style.width).toBe("60px");
-    grid.setData(makeRows(2).map((r) => ({ a: 1, b: 2, c: 3, d: 4, e: 5 })));
+    grid.setData(makeRows(2).map(() => ({ a: 1, b: 2, c: 3, d: 4, e: 5 })));
     const row = grid.el.body.querySelector('[data-row="0"]');
     expect(row.querySelector(".pyo-fz").querySelectorAll(".pyo-cell")).toHaveLength(4); // 행 선택 + a,b,c
     expect(row.querySelector(".pyo-sc").querySelectorAll(".pyo-cell")).toHaveLength(2);

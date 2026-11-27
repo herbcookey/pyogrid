@@ -453,7 +453,7 @@ export class Editing {
     if (after === before) return;
     const caret = input.selectionStart ?? before.length;
     // 쉼표·하이픈처럼 서식으로 들어간 글자는 빼고, 의미 있는 글자 수로 커서 자리를 맞춘다
-    const sig = ed.type.sig || /[0-9.\-]/;
+    const sig = ed.type.sig || /[0-9.-]/;
     const keep = [...before.slice(0, caret)].filter((ch) => sig.test(ch)).length;
     let pos = 0;
     let seen = 0;

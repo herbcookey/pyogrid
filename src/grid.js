@@ -1,10 +1,10 @@
 // @ts-check
 import { parseWidth } from "./core/columns.js";
 import { formatters } from "./core/formatters.js";
-import { CellRange } from "./core/range.js";
+import "./core/range.js"; // 타입(JSDoc)으로만 쓰지만 번들 안의 모듈 순서를 그대로 두려고 남긴다
 import { targetPage } from "./features/pagebar.js";
 import { Editing } from "./features/editing.js";
-import { FilterPopup } from "./features/filter.js";
+import "./features/filter.js"; // 위와 같다 (FilterPopup은 타입으로만 쓴다)
 import { exportXlsx, buildExportData } from "./features/excel.js";
 import { storageKey, loadState, saveState, removeState } from "./features/state.js";
 import { History } from "./features/history.js";
@@ -304,7 +304,7 @@ export class PyoGrid {
     /** @type {Int32Array|null} 화면 행 → 줄 번호(데이터 행 순번), 그룹 행은 -1 */
     this._lineNo = null;
     this._footHeight = 0;
-    /** @type {FilterPopup|null} */
+    /** @type {import("./features/filter.js").FilterPopup|null} */
     this._filterPopup = null;
     /** 필터 팝업을 연 잎 컬럼 순번 */
     this._filterLeaf = -1;
@@ -312,7 +312,7 @@ export class PyoGrid {
     this.sort = [];
     /** @type {PageInfo|null} */
     this.page = null;
-    /** @type {CellRange|null} */
+    /** @type {import("./core/range.js").CellRange|null} */
     this.range = null;
     /** @type {Record<string, Function[]>} */
     this._handlers = {};
