@@ -575,7 +575,7 @@ Most methods return the grid, so calls can be chained (`grid.setData(rows).scrol
 | `getAllRows()` | All rows (including rows hidden by filters) |
 | `getRow(rowIndex)` | Row at a view index |
 | `rowCount` | Number of rows on screen (read-only property) |
-| `addRow(rows, at?, opts?)` | Add a row or an array of rows. `at`: `"last"` (default), `"first"`, or a view index (inserts before that row). `opts.focus: true` moves to the new row. `opts.undoable: true` records it for Ctrl+Z (see [Undoing row changes](#undoing-row-changes)) |
+| `addRow(rows, at?, opts?)` | Add a row or an array of rows. A row object that is already in the grid, or that appears twice in the same call, is skipped (no marker keys; if nothing is left, no event or undo step). `at`: `"last"` (default), `"first"`, or a view index (inserts before that row). `opts.focus: true` moves to the new row. `opts.undoable: true` records it for Ctrl+Z (see [Undoing row changes](#undoing-row-changes)) |
 | `removeRows(targets, opts?)` | Take rows out of the list without recording them as deleted. Accepts row objects, view indexes, or an array of either. In a tree, descendants are taken out too (and appear in the `rowsremove` event's `rows`). `opts.undoable: true` records it for Ctrl+Z (descendants included, as one step) |
 | `deleteRows(targets, opts?)` | Delete rows: they leave the list and are kept in `getDeletedRows()`. Rows added with `addRow` and not saved yet aren't kept, since the server never had them. In a tree, descendants are deleted too. `opts.undoable: true` records it for Ctrl+Z (descendants included, as one step) |
 | `getDeletedRows()` | Deleted rows that existed before (send these as deletes) |

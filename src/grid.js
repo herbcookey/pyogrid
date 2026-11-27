@@ -490,6 +490,8 @@ export class PyoGrid {
   /**
    * 행을 넣는다. 넣은 행에는 addedKey(__added__)가 붙고, 저장(acceptChanges·clearModified) 전까지는
    * 헤더 필터 조건에 맞지 않아도 보인다.
+   * 이미 그리드에 있는 행 객체와 같은 호출 안에서 겹치는 행 객체는 건너뛴다 (표시 키도 붙이지 않고, 넣을 행이 없으면
+   * 이벤트·기록 없이 끝난다). 값이 같은 다른 객체는 건너뛰지 않는다.
    * @param {Row|Row[]} rows
    * @param {"first"|"last"|number} [at="last"]  숫자면 그 화면 순번의 행 앞
    * @param {{focus?: boolean, undoable?: boolean}} [opts] focus: 넣은 첫 행의 첫 셀로 이동.

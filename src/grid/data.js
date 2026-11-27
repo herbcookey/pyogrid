@@ -97,7 +97,9 @@ export function getRow(grid, index) {
  * @returns {Grid<Row>}
  */
 export function addRow(grid, rows, at = "last", opts = {}) {
-  const list = /** @type {any[]} */ (Array.isArray(rows) ? rows : [rows]);
+  // 이미 source에 있는 행 객체와 이번 호출 안에서 겹치는 행은 건너뛴다 (같은 객체가 두 번 들어가면 안 된다)
+  const seen = new Set(grid.source);
+  const list = /** @type {any[]} */ (Array.isArray(rows) ? rows : [rows]).filter((r) => !seen.has(r) && !!seen.add(r));
   if (!list.length) return grid;
   grid.editing.cancel();
   for (const r of list) r[grid.options.addedKey] = true;

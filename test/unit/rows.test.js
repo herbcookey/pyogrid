@@ -39,6 +39,41 @@ describe("행 넣기·빼기·지우기", () => {
     expect(grid.getModifiedRows().map((r) => r.name)).toEqual(["처음", "중간", "끝1", "끝2"]);
   });
 
+  it("addRow: 이미 있는 행 객체와 같은 호출 안에서 겹치는 행 객체는 건너뛴다", () => {
+    const grid = new PyoGrid(host, { columns: cols });
+    const r = { team: "A", name: "가", qty: 1 };
+    grid.setData([r]);
+    const added = [];
+    grid.on("rowsadd", (e) => added.push(e.rows));
+    grid.addRow(r);
+    expect(grid.getAllRows()).toHaveLength(1);
+    expect(r.__added__).toBeUndefined();
+    expect(r.__modified__).toBeUndefined();
+    expect(added).toEqual([]); // 넣을 행이 없으면 이벤트도 없다
+    const n = { name: "새" };
+    grid.addRow([n, r, n, { name: "새" }]);
+    expect(grid.getAllRows().map((x) => x.name)).toEqual(["가", "새", "새"]); // 값만 같은 다른 객체는 넣는다
+    expect(grid.getAllRows().filter((x) => x === n)).toHaveLength(1);
+    expect(added).toHaveLength(1);
+    expect(added[0]).toHaveLength(2);
+    expect(r.__added__).toBeUndefined();
+    expect(n.__added__).toBe(true);
+    expect(grid.getAddedRows()).toHaveLength(2);
+  });
+
+  it("addRow: 넣을 행이 없으면 기록·편집·모든 것을 건드리지 않는다 (undoable 포함)", () => {
+    const grid = new PyoGrid(host, { columns: cols, editable: true });
+    const r = { name: "가" };
+    grid.setData([r]);
+    grid.startEdit(0, 2);
+    expect(grid.isEditing).toBe(true);
+    grid.addRow(r, "last", { undoable: true });
+    expect(grid.isEditing).toBe(true); // 편집을 취소하지 않는다
+    grid.cancelEdit();
+    expect(grid.canUndo).toBe(false);
+    expect(grid.getAllRows()).toHaveLength(1);
+  });
+
   it("addRow focus: 넣은 행으로 이동", () => {
     const grid = new PyoGrid(host, { columns: cols });
     grid.setData(data());
