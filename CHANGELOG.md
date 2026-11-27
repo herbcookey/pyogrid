@@ -4,7 +4,11 @@ All notable changes to pyogrid. Versions follow [semver](https://semver.org/); b
 
 ## 0.10.0
 
-The JavaScript API only gains new options, methods, and fields (see Added and Changed); the TypeScript declarations are more precise. One input bug is fixed (see Fixed).
+The JavaScript API gains new options, methods, and fields (see Added and Changed), and `removeRows` behaves differently in a tree (see Breaking changes). The TypeScript declarations are more precise. Some bugs are fixed (see Fixed).
+
+### Breaking changes
+
+- **In a tree, `removeRows` also takes out the descendants.** It used to take out only the rows you named, so removing a parent left its children at the top level (depth 0) and its grandchildren one level up. Now it takes the whole subtree, as `deleteRows` does. The `rowsremove` event's `rows` includes the descendants, and with `{ undoable: true }` they are recorded in the same step, so one Ctrl+Z brings them all back under the same parent. Without a `tree` option nothing changes.
 
 ### Type changes that can show new compile errors
 

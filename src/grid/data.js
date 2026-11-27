@@ -139,6 +139,7 @@ export function addRow(grid, rows, at = "last", opts = {}) {
  */
 export function removeRows(grid, targets, opts = {}) {
   const set = _targetRows(grid, targets);
+  _addDescendants(grid, set);
   if (!set.size) return grid;
   grid.editing.cancel();
   if (opts.undoable && grid.options.undo) {
@@ -160,13 +161,7 @@ export function removeRows(grid, targets, opts = {}) {
  */
 export function deleteRows(grid, targets, opts = {}) {
   const set = _targetRows(grid, targets);
-  if (grid._treeMeta) {
-    const add = (r) => {
-      const m = grid._treeMeta.get(r);
-      if (m) for (const ch of m.children) if (!set.has(ch)) (set.add(ch), add(ch));
-    };
-    for (const r of [...set]) add(r);
-  }
+  _addDescendants(grid, set);
   if (!set.size) return grid;
   grid.editing.cancel();
   const k = grid.options.deletedKey;
@@ -185,6 +180,21 @@ export function deleteRows(grid, targets, opts = {}) {
   _afterRowsChanged(grid);
   grid.emit("rowsdelete", { rows: removed, source: "api" });
   return grid;
+}
+
+/**
+ * 트리면 set에 든 행의 자손을 set에 더한다 (removeRows·deleteRows가 같이 쓴다)
+ * @param {Grid<any>} grid
+ * @param {Set<any>} set
+ * @returns {void}
+ */
+function _addDescendants(grid, set) {
+  if (!grid._treeMeta) return;
+  const add = (r) => {
+    const m = grid._treeMeta.get(r);
+    if (m) for (const ch of m.children) if (!set.has(ch)) (set.add(ch), add(ch));
+  };
+  for (const r of [...set]) add(r);
 }
 
 /**

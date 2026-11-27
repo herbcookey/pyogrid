@@ -160,7 +160,7 @@
 | `getRow(rowIndex)` | 화면 순번의 행 |
 | `rowCount` | 화면의 행 수 (읽기 전용 속성) |
 | `addRow(rows, at?, opts?)` | 행 하나 또는 행 배열을 넣습니다. `at`: `"last"`(기본), `"first"`, 또는 화면 순번(그 행 앞에 넣음). `opts.focus: true`면 넣은 행으로 이동합니다. `opts.undoable: true`면 Ctrl+Z로 되돌릴 수 있게 기록합니다 ([Undoing row changes](../README.md#undoing-row-changes) 참고) |
-| `removeRows(targets, opts?)` | 행을 목록에서 빼되 지운 행으로 기록하지 않습니다. 행 객체, 화면 순번, 또는 그 배열. `opts.undoable: true`면 Ctrl+Z로 되돌릴 수 있게 기록합니다 |
+| `removeRows(targets, opts?)` | 행을 목록에서 빼되 지운 행으로 기록하지 않습니다. 행 객체, 화면 순번, 또는 그 배열. 트리면 자손도 함께 빼고 `rowsremove`의 `rows`에도 들어갑니다. `opts.undoable: true`면 Ctrl+Z로 되돌릴 수 있게 기록합니다 (자손까지 한 번에) |
 | `deleteRows(targets, opts?)` | 행을 지웁니다. 목록에서 빠지고 `getDeletedRows()`에 남습니다. `addRow`로 넣고 저장하지 않은 행은 서버에 없으므로 남기지 않습니다. 트리면 자손도 지웁니다. `opts.undoable: true`면 Ctrl+Z로 되돌릴 수 있게 기록합니다 (자손까지 한 번에) |
 | `getDeletedRows()` | 원래 있던 행 중 지운 행 (삭제로 보낼 행) |
 | `getAddedRows()` | 마지막 저장 뒤 `addRow`로 넣은 행 (추가로 보낼 행). `getModifiedRows()`에도 들어 있습니다 |

@@ -224,6 +224,33 @@ describe("추가를 되돌리기", () => {
     ]);
   });
 
+  it("트리: removeRows(undoable)는 자손까지 한 묶음으로 기록하고, Ctrl+Z 한 번으로 같은 자리·같은 부모로 돌아온다", () => {
+    const rows = [
+      { id: 1, pid: null, name: "뿌리1" },
+      { id: 2, pid: 1, name: "자식", collapse: true },
+      { id: 3, pid: 2, name: "손자" },
+      { id: 4, pid: null, name: "뿌리2" },
+    ];
+    const grid = new PyoGrid(host, { columns: [{ key: "name", treeControl: true }], tree: { parentKey: "pid", selfKey: "id" } });
+    grid.setData(rows);
+    const view = shown(grid);
+    const ev = watch(grid);
+    grid.removeRows(rows[0], { undoable: true });
+    expect(all(grid)).toEqual(["뿌리2"]);
+    expect(grid.getDeletedRows()).toEqual([]);
+    expect(ev).toEqual([["rowsremove", "api", ["뿌리1", "자식", "손자"]]]);
+    grid.undo();
+    expect(all(grid)).toEqual(["뿌리1", "자식", "손자", "뿌리2"]);
+    expect(shown(grid)).toEqual(view);
+    expect(grid.getTreeInfo(rows[2]).parent).toBe(rows[1]);
+    expect(grid.getAllRows().every((r) => !r.__deleted__ && !r.__added__)).toBe(true);
+    expect(ev[1]).toEqual(["rowsadd", "undo", ["뿌리1", "자식", "손자"]]);
+    expect(grid.undo()).toBe(false); // 기록은 한 묶음뿐
+    grid.redo();
+    expect(all(grid)).toEqual(["뿌리2"]);
+    expect(ev[2]).toEqual(["rowsremove", "redo", ["뿌리1", "자식", "손자"]]);
+  });
+
   it("removeRows도 되돌리면 같은 자리로 돌아오고 표시 키는 건드리지 않는다", () => {
     const grid = make();
     const ev = watch(grid);

@@ -63,6 +63,43 @@ describe("행 넣기·빼기·지우기", () => {
     expect(grid.getDeletedRows()).toEqual([]);
   });
 
+  it("트리: removeRows는 자손도 함께 빼고, rowsremove의 rows에 자손이 들어간다", () => {
+    const grid = new PyoGrid(host, { columns: [{ key: "id", treeControl: true }], tree: {} });
+    const rows = [{ id: 1 }, { id: 2, pid: 1 }, { id: 3, pid: 2 }, { id: 4 }];
+    grid.setData(rows);
+    const events = [];
+    grid.on("rowsremove", (e) => events.push(e));
+    grid.removeRows(0);
+    expect(grid.getAllRows().map((r) => r.id)).toEqual([4]); // 자식이 최상위로 올라오지 않는다
+    expect(events).toHaveLength(1);
+    expect(events[0].rows.map((r) => r.id).sort()).toEqual([1, 2, 3]);
+    expect(grid.getDeletedRows()).toEqual([]); // 지운 행 기록은 남기지 않는다
+    expect(rows[1].__deleted__).toBeUndefined();
+  });
+
+  it("트리: 자식을 빼면 그 아래만 빠지고 deleteRows와 같은 행이 빠진다", () => {
+    const make = () => {
+      const grid = new PyoGrid(host, { columns: [{ key: "id", treeControl: true }], tree: {} });
+      const rows = [{ id: 1 }, { id: 2, pid: 1 }, { id: 3, pid: 2 }, { id: 4, pid: 1 }];
+      grid.setData(rows);
+      return { grid, rows };
+    };
+    const a = make();
+    a.grid.removeRows(a.rows[1]);
+    expect(a.grid.getAllRows().map((r) => r.id)).toEqual([1, 4]);
+    expect(a.grid.getTreeInfo(a.rows[3]).depth).toBe(1);
+    const b = make();
+    b.grid.deleteRows(b.rows[1]);
+    expect(b.grid.getAllRows().map((r) => r.id)).toEqual(a.grid.getAllRows().map((r) => r.id));
+  });
+
+  it("트리가 아니면 고른 행만 뺀다", () => {
+    const grid = new PyoGrid(host, { columns: [{ key: "id" }] });
+    grid.setData([{ id: 1 }, { id: 2, pid: 1 }]);
+    grid.removeRows(0);
+    expect(grid.getAllRows().map((r) => r.id)).toEqual([2]);
+  });
+
   it("replaceRow, 정렬 중 넣은 행도 정렬된 자리", () => {
     const grid = new PyoGrid(host, { columns: cols, sortable: true });
     grid.setData(data());

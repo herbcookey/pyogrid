@@ -104,7 +104,7 @@ import * as gRender from "./grid/render.js";
  * @property {{source: string, count: number}} undo
  * @property {{source: string, count: number}} redo
  * @property {{rows: Row[], source: "api"|"undo"|"redo"}} rowsadd  source: 코드에서 부름(api), 실행 취소(undo), 다시 실행(redo)
- * @property {{rows: Row[], source: "api"|"undo"|"redo"}} rowsremove
+ * @property {{rows: Row[], source: "api"|"undo"|"redo"}} rowsremove  트리면 자손도 rows에 들어간다
  * @property {{rows: Row[], source: "api"|"undo"|"redo"}} rowsdelete
  * @property {{row: Row, collapsed: boolean}} treetoggle
  * @property {{index: number, column: ColumnDef<Row>, width: number}} columnresize  index: 잎 컬럼 순번
@@ -500,8 +500,9 @@ export class PyoGrid {
 
   /**
    * 행을 목록에서 뺀다 (지운 행 기록에 남기지 않음).
+   * 트리면 자손도 같이 뺀다 (deleteRows와 같다). rowsremove의 rows와 undoable 기록에도 자손이 들어간다.
    * @param {Row|number|(Row|number)[]} targets 행 객체 또는 화면 순번
-   * @param {{undoable?: boolean}} [opts] undoable: Ctrl+Z로 되돌릴 수 있게 기록한다
+   * @param {{undoable?: boolean}} [opts] undoable: Ctrl+Z로 되돌릴 수 있게 기록한다 (자손까지 한 묶음)
    */
   removeRows(targets, opts = {}) {
     gData.removeRows(this, targets, opts);
