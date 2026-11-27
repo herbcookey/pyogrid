@@ -287,6 +287,97 @@ describe("단일 선택은 화면에 없는 행의 선택도 푼다", () => {
   });
 });
 
+describe("해제는 화면에 없는 행도 푼다 (selectAll(false), clearSelection)", () => {
+  let host;
+  beforeEach(() => {
+    mockLayout();
+    host = document.createElement("div");
+    document.body.append(host);
+  });
+  afterEach(() => {
+    host.remove();
+    unmockLayout();
+  });
+  const filterGrid = () => {
+    const grid = new PyoGrid(host, { columns: [{ key: "a" }], rowSelector: true, filter: true });
+    const rows = [{ a: "x" }, { a: "y" }];
+    grid.setData(rows);
+    return { grid, rows };
+  };
+
+  it("필터로 숨은 행도 clearSelection으로 풀린다", () => {
+    const { grid, rows } = filterGrid();
+    grid.selectAll(true);
+    grid.setFilter("a", ["x"]);
+    grid.clearSelection();
+    grid.clearFilters();
+    expect(grid.getSelectedRows()).toEqual([]);
+    expect(rows.map((r) => r.__selected__)).toEqual([false, false]);
+  });
+
+  it("selectAll(false)도 같고, 선택은 보이는 행만 한다", () => {
+    const { grid, rows } = filterGrid();
+    grid.setFilter("a", ["x"]);
+    grid.selectAll(true);
+    expect(rows.map((r) => !!r.__selected__)).toEqual([true, false]);
+    grid.clearFilters();
+    grid.selectAll(true);
+    grid.setFilter("a", ["x"]);
+    grid.selectAll(false);
+    grid.clearFilters();
+    expect(grid.getSelectedRows()).toEqual([]);
+  });
+
+  it("selectionchange: changed에는 숨은 행도, indexes에는 화면에 있는 행만", () => {
+    const { grid, rows } = filterGrid();
+    grid.selectAll(true);
+    grid.setFilter("a", ["y"]);
+    const events = [];
+    grid.on("selectionchange", (e) => events.push(e));
+    grid.clearSelection();
+    expect(events).toHaveLength(1);
+    expect(events[0].source).toBe("all");
+    expect(events[0].changed).toEqual([rows[0], rows[1]]);
+    expect(events[0].indexes).toEqual([0]); // y만 화면에 있다
+  });
+
+  it("filter 인자는 해제에도 적용되고, 숨은 행의 index는 -1", () => {
+    const { grid, rows } = filterGrid();
+    grid.selectAll(true);
+    grid.setFilter("a", ["y"]);
+    const seen = [];
+    grid.selectAll(false, (r, i) => {
+      seen.push([r.a, i]);
+      return r.a === "x"; // 숨은 행만 푼다
+    });
+    expect(seen).toEqual([["x", -1], ["y", 0]]);
+    expect(rows.map((r) => r.__selected__)).toEqual([false, true]);
+  });
+
+  it("접힌 트리 자식도 clearSelection으로 풀린다", () => {
+    const grid = new PyoGrid(host, { columns: [{ key: "id", treeControl: true }], rowSelector: true, tree: {} });
+    const rows = [{ id: "p", collapse: true }, { id: "c", pid: "p" }, { id: "q" }];
+    grid.setData(rows);
+    expect(grid.getViewRows().map((r) => r.id)).toEqual(["p", "q"]); // c는 접혀서 화면에 없다
+    grid.selectAll(true);
+    expect(rows.map((r) => r.__selected__)).toEqual([true, true, true]);
+    const events = [];
+    grid.on("selectionchange", (e) => events.push(e));
+    grid.clearSelection();
+    expect(rows.map((r) => r.__selected__)).toEqual([false, false, false]);
+    expect(events[0].changed).toHaveLength(3);
+    expect(events[0].indexes).toEqual([0, 1]);
+  });
+
+  it("선택할 수 없는 행은 건드리지 않는다", () => {
+    const grid = new PyoGrid(host, { columns: [{ key: "a" }], rowSelector: true });
+    const rows = [{ a: 1, __selected__: true, __disable_selection__: true }, { a: 2, __selected__: true }];
+    grid.setData(rows);
+    grid.clearSelection();
+    expect(rows.map((r) => r.__selected__)).toEqual([true, false]);
+  });
+});
+
 describe("Shift+클릭 기준 행은 행 객체로 기억한다", () => {
   // review-fixes2.test.js의 공통 준비
   let host;

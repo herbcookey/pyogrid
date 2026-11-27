@@ -596,8 +596,8 @@ Most methods return the grid, so calls can be chained (`grid.setData(rows).scrol
 |---|---|
 | `selectRow(rowIndex, selected?)` | Select or deselect; toggles if `selected` is omitted. Returns the new state |
 | `selectRowRange(from, to, selected)` | Set rows `from` through `to` to the same state |
-| `selectAll(selected = true, filter?)` | Select or deselect all; only rows where `filter(row, i)` is true |
-| `clearSelection()` | Deselect all |
+| `selectAll(selected = true, filter?)` | Select or deselect all; only rows where `filter(row, i)` is true. Selecting only reaches rows that pass the filter. Deselecting also reaches rows hidden by a filter and collapsed tree children. `i` is the index in `getRows()`, and `-1` for a row hidden by a filter when deselecting |
+| `clearSelection()` | Deselect all, including rows hidden by a filter and collapsed tree children |
 | `getSelectedRows()` | Selected rows (in `getRows()` order) |
 | `getSelectedIndexes()` | View indexes of the selected rows |
 | `isRowSelected(row)` / `isRowSelectable(row)` | |
@@ -691,7 +691,7 @@ grid.off("change", handler);               // omit handler to remove all listene
 | Event | When | Payload |
 |---|---|---|
 | `click` / `dblclick` | A cell is clicked | `{row, item, rowIndex, dindex, colIndex, column, key, value, event, grid}`. For the line-number and row-selector columns, `special` is set and there is no `colIndex` |
-| `selectionchange` | Row selection changes | `{index, row, selected, source, changed: [rows], indexes: [indexes]}`. `source`: `"click"`, `"range"`, `"all"`, `"api"` |
+| `selectionchange` | Row selection changes | `{index, row, selected, source, changed: [rows], indexes: [indexes]}`. `source`: `"click"`, `"range"`, `"all"`, `"api"`. `changed` can include rows hidden by a filter or collapsed; `indexes` has only the rows on screen |
 | `rangechange` | The cell range changes | `{range}` |
 | `sortchange` | Sort changes | `{sort}` |
 | `filterchange` | Filters change | `{filters, conditions, count}`. `conditions` is the same as `getFilterConditions()` |

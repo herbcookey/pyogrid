@@ -87,6 +87,7 @@ import * as gRender from "./grid/render.js";
  * @property {GridClickEvent<Row>} dblclick
  * @property {{index: number, row: ViewRow<Row>|null, selected: boolean, source: string, changed: Row[], indexes: number[]}} selectionchange
  *   index·row: 누른 행 (selectAll이면 -1, null)
+ *   changed: 바뀐 행 (필터로 숨은 행·접힌 자식 포함), indexes: 그중 화면에 있는 행의 순번
  * @property {{range: RangeInfo|null}} rangechange
  * @property {{sort: SortItem[]}} sortchange
  * @property {{filters: Record<string, string[]>, conditions: Record<string, FilterCondition>, count: number}} filterchange  count: 필터를 거친 데이터 행 수
@@ -693,14 +694,18 @@ export class PyoGrid {
   }
 
   /**
+   * 모두 선택하거나 풉니다. 선택은 필터를 통과한 행만 (필터로 숨은 행은 선택하지 않음), 해제는 필터로 숨은 행과
+   * 트리의 접힌 자식까지 모두 풉니다. selectionchange의 changed에는 숨은 행도 들어가고 indexes에는 화면에 있는 행만 들어갑니다.
    * @param {boolean} [selected=true]
-   * @param {(this: Row, row: Row, index: number) => boolean} [filter]  true를 돌려준 행만
+   * @param {(this: Row, row: Row, index: number) => boolean} [filter]  true를 돌려준 행만.
+   *   index는 필터를 통과한 데이터 행 안의 순번(getRows()의 순번)이고, 풀 때 필터로 숨은 행은 -1
    */
   selectAll(selected = true, filter) {
     gSelection.selectAll(this, selected, filter);
     return this;
   }
 
+  /** 모두 풉니다. 필터로 숨은 행과 트리의 접힌 자식도 풉니다 */
   clearSelection() {
     gSelection.clearSelection(this);
     return this;

@@ -181,8 +181,8 @@
 |---|---|
 | `selectRow(rowIndex, selected?)` | 선택하거나 풉니다. `selected`가 없으면 반대로 바꿉니다. 바뀐 뒤 상태를 돌려줍니다 |
 | `selectRowRange(from, to, selected)` | `from`부터 `to`까지의 행을 같은 상태로 |
-| `selectAll(selected = true, filter?)` | 모두 선택하거나 풉니다. `filter(row, i)`가 true인 행만 |
-| `clearSelection()` | 모두 풀기 |
+| `selectAll(selected = true, filter?)` | 모두 선택하거나 풉니다. `filter(row, i)`가 true인 행만. 선택은 필터를 통과한 행만 하고, 풀 때는 필터로 숨은 행과 트리의 접힌 자식도 풉니다. `i`는 `getRows()`의 순번이고, 풀 때 필터로 숨은 행은 `-1` |
+| `clearSelection()` | 모두 풀기 (필터로 숨은 행과 트리의 접힌 자식 포함) |
 | `getSelectedRows()` | 선택된 행 (`getRows()` 순서) |
 | `getSelectedIndexes()` | 선택된 행의 화면 순번 |
 | `isRowSelected(row)` / `isRowSelectable(row)` | |
@@ -282,7 +282,7 @@ grid.off("change", handler);               // handler를 빼면 그 이벤트의
 | 이벤트 | 언제 | 인자 |
 |---|---|---|
 | `click` / `dblclick` | 셀을 눌렀을 때 | `{row, item, rowIndex, dindex, colIndex, column, key, value, event, grid}`. 줄 번호·행 선택 컬럼이면 `special`이 있고 `colIndex`가 없습니다 |
-| `selectionchange` | 행 선택이 바뀔 때 | `{index, row, selected, source, changed: [행], indexes: [순번]}`. `source`: `"click"`, `"range"`, `"all"`, `"api"` |
+| `selectionchange` | 행 선택이 바뀔 때 | `{index, row, selected, source, changed: [행], indexes: [순번]}`. `source`: `"click"`, `"range"`, `"all"`, `"api"`. `changed`에는 필터로 숨었거나 접힌 행도 들어가고, `indexes`에는 화면에 있는 행만 들어갑니다 |
 | `rangechange` | 셀 범위가 바뀔 때 | `{range}` |
 | `sortchange` | 정렬이 바뀔 때 | `{sort}` |
 | `filterchange` | 필터가 바뀔 때 | `{filters, conditions, count}`. `conditions`는 `getFilterConditions()`와 같습니다 |

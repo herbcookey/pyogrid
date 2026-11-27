@@ -110,14 +110,26 @@ export function selectRowRange(grid, from, to, selected) {
 export function selectAll(grid, selected = true, filter) {
   const key = grid.options.selectedKey;
   const changedRows = [];
-  // 데이터 행 전체 (트리의 접힌 자식 포함, 필터로 숨은 행 제외)
-  grid.dataRows.forEach((r, i) => {
-    if (!isRowSelectable(grid, r)) return;
-    if (filter && filter.call(r, r, i) !== true) return;
-    if (!!r[key] === selected) return;
-    r[key] = selected;
-    changedRows.push(r);
-  });
+  if (selected) {
+    // 선택: 데이터 행 전체 (트리의 접힌 자식 포함, 필터로 숨은 행 제외). index는 grid.dataRows의 순번
+    grid.dataRows.forEach((r, i) => {
+      if (!isRowSelectable(grid, r)) return;
+      if (filter && filter.call(r, r, i) !== true) return;
+      if (r[key]) return;
+      r[key] = true;
+      changedRows.push(r);
+    });
+  } else {
+    // 해제: 필터로 숨은 행도 풀어야 하므로 grid.source 전체를 돈다 (selectRow의 단일 선택과 같다).
+    // filter의 index는 grid.dataRows의 순번이고, 필터로 숨은 행은 dataRows에 없어 -1이다.
+    const at = filter ? new Map(grid.dataRows.map((r, i) => [r, i])) : null;
+    for (const r of grid.source) {
+      if (!r[key] || !isRowSelectable(grid, r)) continue;
+      if (filter && filter.call(r, r, /** @type {Map<any, number>} */ (at).get(r) ?? -1) !== true) continue;
+      r[key] = false;
+      changedRows.push(r);
+    }
+  }
   const set = new Set(changedRows);
   const changed = [];
   grid.rows.forEach((r, i) => set.has(r) && changed.push(i));
