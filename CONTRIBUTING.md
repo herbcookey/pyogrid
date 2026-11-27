@@ -41,6 +41,8 @@ The [Development](README.md#development) section of the README lists every scrip
 
    CI runs all of these on every pull request, plus coverage (it fails if coverage drops) and a performance check (warning only).
 
+   **Test isolation.** Unit tests run with `isolate: false`: a worker reuses one jsdom page and the loaded modules for several test files, which cut `npm run test:unit` from about 50 s to about 17 s. Two things follow. A test must clean up what it adds outside its own grid (popups and hosts in `document.body`, `localStorage`, fake timers, layout mocks, entries added to `locales`, `editorTypes`, or `userCollectors`, and names set on the `PyoGrid` class). `test/unit/setup.js` removes these after each file as a safety net, but keep cleaning in `afterEach` so that tests also pass in any order (`node tools/vitest.mjs run --sequence.shuffle`). And a test that needs a fresh module state should not rely on `vi.resetModules()` leaking into the next file: set the state back in `finally`.
+
 5. **Update the docs.**
    - `CHANGELOG.md`: add a line under "Unreleased". A change that alters existing behavior goes under "Breaking changes".
    - `README.md` is the English reference. If you change an option, column property, method, or event, update the README. `docs/api.ko.md` is the Korean copy of those sections, and `npm run docs:check` fails if its sections or the names in its tables no longer match the README. If you can't write the Korean, say so in the pull request and the maintainer will.

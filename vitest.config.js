@@ -7,6 +7,10 @@ export default defineConfig({
     // jsdom 환경을 파일마다 새로 띄우므로, CPU 수만큼 동시에 띄우면
     // 다른 프로세스가 많은 PC에서 환경 시작이 밀려 전부 실패할 수 있다.
     pool: "threads",
+    // 같은 워커가 jsdom 환경을 여러 파일에 걸쳐 쓴다 (파일마다 새로 띄우는 데 전체 시간의 대부분이 들었다).
+    // 파일 사이에 상태가 새지 않게 test/unit/setup.js가 파일이 끝날 때마다 치운다.
+    isolate: false,
+    setupFiles: ["test/unit/setup.js"],
     maxWorkers: 4,
     // 20만 행 테스트처럼 무거운 케이스가 부하 상황에서 5초를 넘길 수 있다.
     testTimeout: 30000,

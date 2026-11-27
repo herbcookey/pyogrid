@@ -65,6 +65,7 @@ TypeScript code that only uses what the README documents keeps compiling. These 
 
 ### Internal
 
+- `npm run test:unit` runs with vitest `isolate: false` and a `test/unit/setup.js` that clears shared state after each file (DOM, `localStorage`, fake timers, layout mocks, entries added to `locales`, `editorTypes`, `userCollectors`, and `formatters`). It takes about 17 s instead of 50 s; the tests also pass with `--sequence.shuffle`. See "Test isolation" in `CONTRIBUTING.md`.
 - `src/grid.js` is split into modules under `src/grid/` (data, selection, values, layout, render). `PyoGrid` keeps every documented method; the class methods now call the module functions.
 - Unit and e2e tests are grouped by feature (`selection`, `editing`, `clipboard-undo`, `filter`, `summary`, ...) instead of by development stage. Tests that were missing for documented methods were added: `getActiveCell`, `selectRowRange`, `clearHistory`, `copy`, `cut`, `getColumns`, `setHeight`, `setPage`, `off`, and `clearDeleted`.
 - Some undocumented internal `_` methods were removed from `PyoGrid` (28 that nothing called from outside their module, such as `_createRow`, `_cellHtml`, and `_trackModified`). Members starting with `_` are not covered by [Stability](README.md#stability).

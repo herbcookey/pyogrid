@@ -63,15 +63,20 @@ describe("공개 API 이름 고정", () => {
 
   it("전역 빌드(global.js)에만 붙는 이름은 나머지뿐이다", async () => {
     delete globalThis.window.PyoGrid;
-    await import("../../src/global.js");
-    const G = globalThis.window.PyoGrid;
-    expect(G).toBe(PyoGrid);
-    expect(G.version).toBe(api.version);
-    expect(typeof G.escapeHtml).toBe("function");
-    expect(typeof G.sortRows).toBe("function");
-    expect(typeof G.formatNumber).toBe("function");
-    expect(sorted(Object.keys(G.util))).toEqual(["getValue", "parseKeyPath", "setValue", "toNumber"]);
-    delete globalThis.window.PyoGrid;
+    try {
+      await import("../../src/global.js");
+      const G = globalThis.window.PyoGrid;
+      expect(G).toBe(PyoGrid);
+      expect(G.version).toBe(api.version);
+      expect(typeof G.escapeHtml).toBe("function");
+      expect(typeof G.sortRows).toBe("function");
+      expect(typeof G.formatNumber).toBe("function");
+      expect(sorted(Object.keys(G.util))).toEqual(["getValue", "parseKeyPath", "setValue", "toNumber"]);
+    } finally {
+      // global.js는 PyoGrid 클래스 자체에 이름을 붙이므로, 다른 테스트(정적 속성 목록)에 영향이 없게 치운다
+      for (const k of ["version", "escapeHtml", "sortRows", "formatNumber", "util"]) delete PyoGrid[k];
+      delete globalThis.window.PyoGrid;
+    }
   });
 
   it("PyoGrid.prototype 공개 메서드 (_로 시작하지 않는 것)", () => {
