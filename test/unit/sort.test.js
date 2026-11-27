@@ -247,4 +247,28 @@ describe("정렬", () => {
     grid.el.headSc.querySelector('[data-key="id"]').click();
     expect(grid.getSort()).toEqual([]);
   });
+
+  it("너비를 끄는 중 헤더를 다시 그리면 끌기가 끝난다 (안내선·pyo-resizing이 남지 않는다)", () => {
+    const grid = new PyoGrid(host, { columns: cols, sortable: true });
+    const handle = grid.el.headSc.querySelector('[data-resize="0"]');
+    fire(handle, "pointerdown", { clientX: 60 });
+    expect(grid.el.root.classList.contains("pyo-resizing")).toBe(true);
+    expect(grid.el.guide.style.display).toBe("block");
+    grid.setSort([{ key: "id", dir: "desc" }]); // 헤더를 다시 그린다
+    expect(handle.isConnected).toBe(false);
+    expect(grid.el.root.classList.contains("pyo-resizing")).toBe(false);
+    expect(grid.el.guide.style.display).toBe("none");
+  });
+
+  it("포인터 캡처를 잃으면 끌기가 끝난다 (width는 바꾸지 않는다)", () => {
+    const grid = new PyoGrid(host, { columns: cols, sortable: true });
+    const handle = grid.el.headSc.querySelector('[data-resize="0"]');
+    const w = grid.getColumnWidths()[0];
+    fire(handle, "pointerdown", { clientX: 60 });
+    fire(handle, "pointermove", { clientX: 100 });
+    fire(handle, "lostpointercapture", {});
+    expect(grid.el.root.classList.contains("pyo-resizing")).toBe(false);
+    expect(grid.el.guide.style.display).toBe("none");
+    expect(grid.getColumnWidths()[0]).toBe(w);
+  });
 });

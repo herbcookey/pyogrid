@@ -115,6 +115,46 @@ test.describe("weekly 데모", () => {
     expect(widths[4]).toBe(80 + 50);
   });
 
+  // 끄는 도중 헤더를 다시 그려도(layout, setSort) 안내선과 pyo-resizing이 남지 않고, 마우스를 놓으면 끌기가 끝난다
+  for (const [name, redraw] of [
+    ["layout()", (g) => g.layout()],
+    ["setSort", (g) => g.setSort([{ key: "ORDER_QTY", dir: "desc" }])],
+  ]) {
+    test(`너비 조절 중 헤더를 다시 그려도 끌기가 끝난다 (${name})`, async ({ page }) => {
+      await page.goto("/demo/weekly.html?lang=ko&date=2026-11-12&rows=300");
+      const grid = page.locator("#gridWrap .pyo");
+      const head = grid.locator('.pyo-hcell[data-key="CHANNEL"]');
+      const w0 = (await box(head)).w;
+      const hb = await box(head.locator(".pyo-resizer"));
+      await page.mouse.move(hb.x + 2, hb.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(hb.x + 30, hb.y + 5, { steps: 5 });
+      await expect(grid.locator(".pyo-resize-guide")).toBeVisible();
+      const oldResizer = await head.locator(".pyo-resizer").elementHandle();
+      await page.evaluate(redraw === undefined ? null : `(${redraw.toString()})(window.grid)`);
+      // 헤더가 실제로 다시 그려져 끌던 요소가 문서에서 빠졌는지 (재현 조건)
+      const replaced = await oldResizer.evaluate((el) => !el.isConnected);
+      await page.mouse.move(hb.x + 52, hb.y + 5, { steps: 5 });
+      await page.mouse.up();
+      console.log(`[${name}] 리사이저가 교체됨: ${replaced}`);
+      const state = await page.evaluate(() => ({
+        guide: getComputedStyle(document.querySelector(".pyo-resize-guide")).display,
+        resizing: document.querySelector("#gridWrap .pyo").classList.contains("pyo-resizing"),
+      }));
+      console.log(`[${name}] 놓은 뒤:`, JSON.stringify(state));
+      await expect(grid.locator(".pyo-resize-guide")).toBeHidden();
+      expect(state.resizing).toBe(false);
+      // 끝난 뒤 다른 조작이 정상: 새 리사이저로 다시 끌 수 있다
+      const hb2 = await box(grid.locator('.pyo-hcell[data-key="CHANNEL"] .pyo-resizer'));
+      await page.mouse.move(hb2.x + 2, hb2.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(hb2.x + 22, hb2.y + 5, { steps: 3 });
+      await page.mouse.up();
+      await expect(grid.locator(".pyo-resize-guide")).toBeHidden();
+      expect((await box(grid.locator('.pyo-hcell[data-key="CHANNEL"]'))).w).toBeGreaterThan(w0);
+    });
+  }
+
   test("데이터가 없으면 안내 문구", async ({ page }) => {
     await page.goto("/demo/weekly.html?lang=ko&date=2026-11-12&rows=6");
     await page.evaluate(() => window.grid.setData([]));

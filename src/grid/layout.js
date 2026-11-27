@@ -595,14 +595,19 @@ export function _onHeaderPointerDown(grid, e) {
     grid._justResized = Date.now();
     if (w !== startW) setColumnWidth(grid, leafIndex, w);
   };
+  // 끄는 도중 헤더가 다시 그려져 이 요소가 사라지면 pointerup이 오지 않는다. 포인터 캡처를 잃을 때도 끝낸다
+  // (정상 종료에서는 up이 먼저 리스너를 지우므로 이 호출은 일어나지 않는다. _renderHeader도 끌기 중이면 끝낸다)
+  const lost = () => _endResize(grid);
   grid._resizeCleanup = () => {
     t.removeEventListener("pointermove", move);
     t.removeEventListener("pointerup", up);
     t.removeEventListener("pointercancel", up);
+    t.removeEventListener("lostpointercapture", lost);
   };
   t.addEventListener("pointermove", move);
   t.addEventListener("pointerup", up);
   t.addEventListener("pointercancel", up);
+  t.addEventListener("lostpointercapture", lost);
 }
 
 /**

@@ -85,6 +85,8 @@ export function _renderFoot(grid) {
  * @returns {void}
  */
 export function _renderHeader(grid) {
+  // 너비를 끄는 중이면 끌던 리사이저 요소가 사라지므로 끌기를 끝낸다 (안내선·pyo-resizing이 남지 않게)
+  if (grid._resizeCleanup) grid._endResize();
   const o = grid.options;
   const rh = o.headerRowHeight;
   const depth = grid.headerDepth;
