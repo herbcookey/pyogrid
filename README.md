@@ -494,7 +494,7 @@ editor: {
 | `text` | The text as typed | |
 | `number` | A number (`""` when empty) | `decimal` digits after the point (0 for integers only), `min`, `max` |
 | `money` | A number (`""` when empty). Thousands separators appear while typing | `decimal`, `min`, `max` |
-| `date` | A `"yyyy-MM-dd"` string, or the format in `valueFormat`. Typing digits inserts the hyphens, and a calendar opens below the cell. The input always shows yyyy-MM-dd | `valueFormat`: stored format such as `"yyyyMMdd"` or `"yyyy.MM.dd"` (tokens `yyyy`, `MM`, `dd`), or a function `(date) => value` |
+| `date` | A `"yyyy-MM-dd"` string, or the format in `valueFormat`. Typing digits inserts the hyphens, and a calendar opens below the cell. The input always shows yyyy-MM-dd. Typed `-`, `.`, or `/` are kept, so `2026-1-5` can be typed. Accepted: `2026-11-12`, `2026.11.12`, `2026/1/2` (one-digit month and day need both separators), and `20261112` (digits without separators must be 8). Anything unfinished, like `2026-12` or `202612`, is invalid and the edit stays open | `valueFormat`: stored format such as `"yyyyMMdd"` or `"yyyy.MM.dd"` (tokens `yyyy`, `MM`, `dd`), or a function `(date) => value` |
 | `select` | The chosen option's value. Pick with arrow keys, Enter, or a click, or type to search (Korean included) | `options` array, `columnKeys: { optionValue: "value", optionText: "text" }` |
 | `checkbox` | `trueValue` / `falseValue` (`true` / `false` if not set). Toggles on click or Space | `trueValue`, `falseValue` |
 
@@ -851,7 +851,7 @@ A cell merges with the one above when the text is the same and the merge columns
 
 - **Copy (Ctrl+C):** copies the range as Excel-style text (tabs and newlines). Values are raw, not formatted, so pasting them back gives the same values.
 - **Paste (Ctrl+V):** pastes cells copied from Excel, starting at the top-left of the range.
-  - Understands quoted cells (newlines and tabs inside a cell), numbers with thousands separators like "1,234", and dates like `2026.11.12`.
+  - Understands quoted cells (newlines and tabs inside a cell), numbers with thousands separators like "1,234", and dates like `2026.11.12` (same rules as typing: `20261112` or year, month, and day with separators).
   - Pasting one cell into a larger range fills it. If the range is a whole multiple of the copied block, the block repeats.
   - Cells without an editor or with a disabled one, values that don't fit (text in a number cell, an unknown select option), and cells outside the grid are skipped. The bottom bar shows how many cells were pasted and skipped.
   - Pasted values are validated like typed ones: `min`, `max`, and `decimal` for number and money, date checks, `editor.attributes.maxlength` (longer text is cut), and `parse` for custom editors.

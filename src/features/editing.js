@@ -461,6 +461,8 @@ export class Editing {
       if (sig.test(after[pos])) seen++;
       pos++;
     }
+    // 커서 바로 앞이 서식 글자(날짜의 구분자 등)였으면 그 뒤의 서식 글자까지 넘어가 같은 자리에 둔다
+    if (caret > 0 && !sig.test(before[caret - 1])) while (pos < after.length && !sig.test(after[pos])) pos++;
     input.value = after;
     input.setSelectionRange(pos, pos);
   }

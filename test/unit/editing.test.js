@@ -882,6 +882,41 @@ describe("11. date 편집기 저장 형식 (config.valueFormat)", () => {
     expect(rows[1].d).toBe("20260102");
     expect(sameValue(editorTypes.date, { valueFormat: "yyyyMMdd" }, "20260102", "20260102")).toBe(true);
   });
+
+  it("날짜 입력을 정리한 뒤에도 커서가 친 자리에 있다, 덜 친 날짜는 편집을 끝내지 않는다", () => {
+    const grid = new PyoGrid(host, { columns: [{ key: "d", editor: { type: "date" } }] });
+    const rows = [{ d: "" }];
+    grid.setData(rows);
+    const input = grid.editing.input;
+    const typeAt = (value, caret) => {
+      input.value = value;
+      input.setSelectionRange(caret, caret);
+      input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText" }));
+    };
+    grid.startEdit(0, 0);
+    typeAt("20261", 5); // 5번째 숫자가 월로 넘어가며 하이픈이 들어간다
+    expect(input.value).toBe("2026-1");
+    expect(input.selectionStart).toBe(6);
+    typeAt("2026-1-", 7); // 친 구분자는 그대로
+    expect(input.value).toBe("2026-1-");
+    expect(input.selectionStart).toBe(7);
+    typeAt("2026-1--", 8); // 겹친 구분자는 버리고 커서는 남은 구분자 뒤
+    expect(input.value).toBe("2026-1-");
+    expect(input.selectionStart).toBe(7);
+    typeAt("2026-1-5", 8);
+    expect(input.value).toBe("2026-1-5");
+    typeAt("20265-1-5", 5); // 가운데에 숫자를 끼우면 커서는 그 숫자 뒤
+    expect(input.value).toBe("2026-5-1");
+    expect(input.selectionStart).toBe(6);
+    input.value = "2026-12";
+    grid.commitEdit();
+    expect(grid.isEditing).toBe(true);
+    expect(rows[0].d).toBe("");
+    input.value = "2026-1-5";
+    grid.commitEdit();
+    expect(grid.isEditing).toBe(false);
+    expect(rows[0].d).toBe("2026-01-05");
+  });
 });
 
 describe("조합 직후 같은 키 무시는 처리 시간과 관계없다", () => {

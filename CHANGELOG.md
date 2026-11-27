@@ -37,6 +37,7 @@ TypeScript code that only uses what the README documents keeps compiling. These 
 
 ### Fixed
 
+- **Unfinished dates are no longer saved as another date.** In a date cell, `2026-12` and `202612` were read as 2026-01-02, and `2026-13` as 2026-01-03. `parseDate` now accepts digits without separators only as 8 digits (`yyyyMMdd`), and a one-digit month or day only when both separators (`-`, `.`, `/`) are there (`2026-1-5`, `2026/1/2`). Other unfinished input is invalid, so the edit stays open. `sanitizeDate` keeps the separator you type instead of rebuilding the text from digits, so typing `2026-1-5` no longer turns into `2026-15`; digits typed without separators still get hyphens. The caret stays where you typed. Pasted and calendar values go through the same rules.
 - With an IME that sends the confirming key again after composition ends (macOS), pressing Enter, Tab, ↑, or ↓ to finish a word could be handled twice when saving was slow (for example, a `change` handler taking 100 ms): the cell was saved and the next cell started editing. The repeat is now detected by the events' `timeStamp`, so the time spent saving no longer counts.
 
 ### Documentation

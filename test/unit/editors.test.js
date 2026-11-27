@@ -40,6 +40,35 @@ describe("날짜 편집기", () => {
     expect(sanitizeDate("20261112")).toBe("2026-11-12");
     expect(sanitizeDate("2026-11-12x9")).toBe("2026-11-12");
   });
+  it("sanitizeDate: 친 구분자(- . /)를 유지해 한 자리 월·일을 이어 칠 수 있다", () => {
+    expect(sanitizeDate("2026-1")).toBe("2026-1");
+    expect(sanitizeDate("2026-1-")).toBe("2026-1-");
+    expect(sanitizeDate("2026-1-5")).toBe("2026-1-5");
+    expect(sanitizeDate("2026.1.5")).toBe("2026.1.5");
+    expect(sanitizeDate("2026/1/2")).toBe("2026/1/2");
+    expect(sanitizeDate("2026-11-")).toBe("2026-11-");
+    // 칸이 차면 친 구분자로 다음 칸을 연다
+    expect(sanitizeDate("2026.113")).toBe("2026.11.3");
+    // 맨 앞·겹친 구분자와 다른 글자는 버린다
+    expect(sanitizeDate("-2026--1")).toBe("2026-1");
+    expect(sanitizeDate("2026-1-5-7")).toBe("2026-1-5");
+  });
+  it("parseDate: 덜 친 입력은 다른 날짜로 읽지 않고 거부", () => {
+    expect(parseDate("2026-12")).toEqual({ ok: false });
+    expect(parseDate("202612")).toEqual({ ok: false });
+    expect(parseDate("2026-13")).toEqual({ ok: false });
+    expect(parseDate("2026121")).toEqual({ ok: false });
+    expect(parseDate("2026-1112")).toEqual({ ok: false });
+    expect(parseDate("2026-11-")).toEqual({ ok: false });
+  });
+  it("parseDate: 정상 입력", () => {
+    expect(parseDate("2026-11-12")).toEqual({ ok: true, value: "2026-11-12" });
+    expect(parseDate("20261112")).toEqual({ ok: true, value: "2026-11-12" });
+    expect(parseDate("2026.11.12")).toEqual({ ok: true, value: "2026-11-12" });
+    expect(parseDate("2026/1/2")).toEqual({ ok: true, value: "2026-01-02" });
+    expect(parseDate("2026-1-5")).toEqual({ ok: true, value: "2026-01-05" });
+    expect(parseDate(" 2026-11-12 ")).toEqual({ ok: true, value: "2026-11-12" });
+  });
   it("parseDate: 여러 형식, 없는 날짜는 거부", () => {
     expect(parseDate("20261112")).toEqual({ ok: true, value: "2026-11-12" });
     expect(parseDate("2026.1.2")).toEqual({ ok: true, value: "2026-01-02" });

@@ -91,23 +91,48 @@ const pad = (n) => (n < 10 ? "0" : "") + n;
 /** @param {Date} d */
 export const formatDate = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
 
-/** 입력 중인 날짜: 숫자만 남겨 yyyy-MM-dd 모양으로 하이픈을 넣는다 */
+/**
+ * 입력 중인 날짜: 숫자와 사용자가 친 구분자(- . /)만 남긴다. 년(4자리)·월·일(2자리)이 차면 다음 칸으로 넘어가며
+ * 구분자를 넣는다(친 구분자가 없으면 "-"). 그래서 숫자만 치면 yyyy-MM-dd로 하이픈이 들어가고,
+ * "2026-1-5"처럼 한 자리 월·일도 그대로 이어서 칠 수 있다.
+ * @param {string} s
+ */
 export function sanitizeDate(s) {
-  const d = String(s).replace(/\D/g, "").slice(0, 8);
-  if (d.length <= 4) return d;
-  if (d.length <= 6) return d.slice(0, 4) + "-" + d.slice(4);
-  return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+  const max = [4, 2, 2];
+  const parts = ["", "", ""];
+  const seps = ["", ""];
+  let i = 0;
+  let last = "-";
+  for (const ch of String(s)) {
+    if (i === 2 && parts[2] !== "" && "-./".includes(ch)) break; // 일 뒤에 또 구분자가 오면 거기까지
+    if (ch >= "0" && ch <= "9") {
+      if (parts[i].length >= max[i]) {
+        if (i === 2) continue;
+        seps[i] = last;
+        i++;
+      }
+      parts[i] += ch;
+    } else if ((ch === "-" || ch === "." || ch === "/") && i < 2 && parts[i] !== "") {
+      seps[i] = ch;
+      last = ch;
+      i++;
+    }
+  }
+  let out = parts[0];
+  if (i >= 1) out += seps[0] + parts[1];
+  if (i >= 2) out += seps[1] + parts[2];
+  return out;
 }
 
 /**
- * "2026-11-12", "20261112", "2026.11.12", "2026/1/2" → "2026-11-12". 없는 날짜는 {ok:false}.
+ * "2026-11-12", "20261112", "2026.11.12", "2026/1/2" → "2026-11-12". 없는 날짜나 덜 친 입력("2026-12", "202612")은 {ok:false}.
+ * 붙은 숫자는 8자리(yyyyMMdd)만, 구분자(- . /)가 있으면 년·월·일을 모두 적어야 하고 월·일은 1~2자리.
  * @param {string} s
  */
 export function parseDate(s) {
   const t = String(s).trim();
   if (t === "") return { ok: true, value: "" };
-  let m = t.match(/^(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})$/);
-  if (!m && /^\d{8}$/.test(t)) m = [t, t.slice(0, 4), t.slice(4, 6), t.slice(6)];
+  const m = t.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/) || t.match(/^(\d{4})(\d{2})(\d{2})$/);
   if (!m) return { ok: false };
   const y = Number(m[1]);
   const mo = Number(m[2]);
