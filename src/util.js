@@ -113,6 +113,19 @@ export function h(tag, className, attrs) {
   return el;
 }
 
+const ALIGNS = ["left", "center", "right"];
+
+/**
+ * 정렬 값 중 처음으로 "left" | "center" | "right"인 것. 그 밖의 값(서버 JSON의 이상한 글자 등)은 무시하고, 없으면 "".
+ * class·data 속성에 넣는 글자는 늘 이 함수를 거친다.
+ * @param {...any} values
+ * @returns {"left"|"center"|"right"|""}
+ */
+export function alignOf(...values) {
+  for (const v of values) if (typeof v === "string" && ALIGNS.includes(v)) return /** @type {any} */ (v);
+  return "";
+}
+
 export const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
 
 /** 숫자처럼 보이는 문자열("1,200", " 12.5 ")을 숫자로. 아니면 null. */

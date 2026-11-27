@@ -1,7 +1,7 @@
 // @ts-check
 import { collectors } from "./view.js";
 import { formatters } from "../core/formatters.js";
-import { isFn, escapeHtml } from "../util.js";
+import { isFn, escapeHtml, alignOf } from "../util.js";
 import { colAttrs } from "../grid/a11y.js";
 
 /**
@@ -105,7 +105,7 @@ export function sumRowHtml(g, cells, list, groupBy) {
   for (const piece of sumPieces(g, cells)) {
     const { from, to, cell } = piece;
     const html = cell && piece.text ? sumCellValue(cell, list, groupBy) : "";
-    const align = cell ? cell.align : "";
+    const align = cell ? alignOf(cell.align) : "";
     const extra = cell ? cell.className : "";
     if (from < g.frozenCount) {
       fz += part(from, Math.min(to, g.frozenCount), html, align, extra);

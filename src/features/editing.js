@@ -1,7 +1,7 @@
 // @ts-check
 import { editorTypes, selectOptions, isChecked, checkboxValue, sameValue } from "../editors/types.js";
 import { Dropdown, Calendar } from "../editors/popups.js";
-import { getValue, isFn, clamp } from "../util.js";
+import { getValue, isFn, clamp, alignOf } from "../util.js";
 import { headerHeight, viewportHeight } from "../grid/layout.js";
 import { updateActiveDescendant } from "../grid/a11y.js";
 
@@ -143,7 +143,7 @@ export class Editing {
     const root = g.el.root;
     root.classList.add("pyo-editing");
     input.dataset.editor = info.def.editor.type;
-    input.dataset.align = info.def.align || g.options.align || "left";
+    input.dataset.align = alignOf(info.def.align, g.options.align) || "left";
 
     if (info.type.kind === "input") {
       input.classList.add("pyo-input-on");

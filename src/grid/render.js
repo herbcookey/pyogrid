@@ -6,7 +6,7 @@ import { navigationHtml, statusData, defaultStatusHtml, summaryText } from "../f
 import { computeMerge } from "../features/view.js";
 import { sumRowHtml } from "../features/summary.js";
 import { editorTypes, selectOptions, isChecked } from "../editors/types.js";
-import { escapeHtml, getValue, isFn, clamp } from "../util.js";
+import { escapeHtml, getValue, isFn, clamp, alignOf } from "../util.js";
 import { colAttrs, rowIndex, footRowIndex, activeCellId, updateCounts, updateActiveDescendant } from "./a11y.js";
 
 /**
@@ -138,7 +138,7 @@ export function _headerCellHtml(grid, cell, from, to, rh, hi) {
   const o = grid.options;
   const def = cell.def;
   const isLeaf = cell.leafIndex !== undefined;
-  const align = def.headerAlign || o.headerAlign || (isLeaf ? null : "center");
+  const align = alignOf(def.headerAlign, o.headerAlign, isLeaf ? null : "center");
   let cls = "pyo-hcell" + (align ? " pyo-al-" + align : "") + (isLeaf ? "" : " pyo-hgroup");
   if (def.headerClass) cls += " " + escapeHtml((isFn(def.headerClass) ? def.headerClass.call(def, def) : def.headerClass) || "");
   let attrs = isLeaf || hi === undefined ? "" : ` data-h="${hi}"`;
@@ -520,7 +520,7 @@ export function _cellHtml(grid, c, row, index) {
   const value = getValue(row, def.key);
   const ctx = { value, row, item: row, key: def.key, rowIndex: index, dindex: index, column: def, grid: grid };
   let content = _cellContent(grid, c, row, index, value, ctx);
-  const align = def.align || grid.options.align;
+  const align = alignOf(def.align, grid.options.align);
   let cls = "pyo-cell" + (align ? " pyo-al-" + align : "") + (def.multiLine ? " pyo-multiline" : "");
   if (def.treeControl && grid._treeMeta) {
     cls += " pyo-tree-cell";
