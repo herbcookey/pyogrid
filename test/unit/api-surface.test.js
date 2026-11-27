@@ -51,7 +51,27 @@ describe("공개 API 이름 고정", () => {
 
   it("PyoGrid 정적 속성", () => {
     const own = Object.getOwnPropertyNames(PyoGrid).filter((n) => !["length", "name", "prototype"].includes(n));
-    expect(sorted(own)).toEqual(["formatters", "parseWidth"]);
+    expect(sorted(own)).toEqual(["collectors", "editors", "formatters", "locales", "parseWidth"]);
+  });
+
+  it("PyoGrid의 editors·collectors·locales·formatters는 index.js 내보내기와 같은 객체 (ES 모듈에서도 쓸 수 있다)", () => {
+    expect(PyoGrid.editors).toBe(api.editorTypes);
+    expect(PyoGrid.collectors).toBe(api.userCollectors);
+    expect(PyoGrid.locales).toBe(api.locales);
+    expect(PyoGrid.formatters).toBe(api.formatters);
+  });
+
+  it("전역 빌드(global.js)에만 붙는 이름은 나머지뿐이다", async () => {
+    delete globalThis.window.PyoGrid;
+    await import("../../src/global.js");
+    const G = globalThis.window.PyoGrid;
+    expect(G).toBe(PyoGrid);
+    expect(G.version).toBe(api.version);
+    expect(typeof G.escapeHtml).toBe("function");
+    expect(typeof G.sortRows).toBe("function");
+    expect(typeof G.formatNumber).toBe("function");
+    expect(sorted(Object.keys(G.util))).toEqual(["getValue", "parseKeyPath", "setValue", "toNumber"]);
+    delete globalThis.window.PyoGrid;
   });
 
   it("PyoGrid.prototype 공개 메서드 (_로 시작하지 않는 것)", () => {

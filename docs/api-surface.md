@@ -42,6 +42,8 @@ README의 Global extensions 절은 "ES 모듈도 같은 것을 이름으로 내�
 
 ## 2. 전역 이름 (src/global.js, `<script>` 빌드)
 
+`<script>` 빌드에만 붙는 이름이다. `PyoGrid.editors`, `collectors`, `locales`는 3절로 옮겼다(ES 모듈에서도 보인다).
+
 | 이름 | 실제 값 | README | 표시 |
 |---|---|---|---|
 | `window.PyoGrid` | `PyoGrid` 클래스 | 있음 | |
@@ -49,9 +51,6 @@ README의 Global extensions 절은 "ES 모듈도 같은 것을 이름으로 내�
 | `PyoGrid.escapeHtml` | `escapeHtml` | 있음 | |
 | `PyoGrid.sortRows` | `sortRows` | 있음 | |
 | `PyoGrid.formatNumber` | `formatNumber` | 있음 | |
-| `PyoGrid.editors` | `editorTypes` | 있음 | |
-| `PyoGrid.collectors` | `userCollectors` | 있음 | |
-| `PyoGrid.locales` | `locales` | 있음 | |
 | `PyoGrid.util.getValue`, `.setValue`, `.toNumber` | util.js | 있음 | |
 | `PyoGrid.util.parseKeyPath` | util.js | 없음 | 뺄 후보 |
 
@@ -62,6 +61,9 @@ ES 모듈과 `<script>` 빌드 모두에서 보인다.
 | 이름 | README | 표시 |
 |---|---|---|
 | `PyoGrid.formatters` | 있음 (formatter 등록) | |
+| `PyoGrid.editors` | 있음 (`editorTypes`와 같은 객체, 편집기 등록) | |
+| `PyoGrid.collectors` | 있음 (`userCollectors`와 같은 객체, 계산기 등록) | |
+| `PyoGrid.locales` | 있음 (`locales`와 같은 객체, 언어 추가) | |
 | `PyoGrid.parseWidth` | 없음 | 뺄 후보 |
 
 ## 4. 인스턴스 메서드 (PyoGrid.prototype)

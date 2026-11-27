@@ -291,3 +291,21 @@ namespace readmeExample {
     void s, rows;
   });
 }
+
+/* ------------------------------------------------------------------
+ * 정적 속성: import { PyoGrid } from "pyogrid"로도 쓸 수 있다
+ * ---------------------------------------------------------------- */
+{
+  PyoGrid.formatters.yn = (c) => (c.value === "Y" ? "Yes" : "No");
+  PyoGrid.collectors.nonZeroCount = function () {
+    return 1;
+  };
+  PyoGrid.editors.upper = {
+    kind: "input",
+    format: (v: any) => (v == null ? "" : String(v)),
+    parse: (s: string) => ({ ok: true, value: s.toUpperCase() }),
+  };
+  PyoGrid.locales.ja = { selectAll: "すべて" };
+  // @ts-expect-error 없는 정적 속성
+  PyoGrid.noSuchStatic;
+}

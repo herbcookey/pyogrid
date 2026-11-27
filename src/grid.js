@@ -8,7 +8,9 @@ import { FilterPopup } from "./features/filter.js";
 import { exportXlsx, buildExportData } from "./features/excel.js";
 import { storageKey, loadState, saveState, removeState } from "./features/state.js";
 import { History } from "./features/history.js";
-import { resolveMessages } from "./core/locales.js";
+import { resolveMessages, locales } from "./core/locales.js";
+import { editorTypes } from "./editors/types.js";
+import { userCollectors } from "./features/summary.js";
 import { formatNumber, intlLocale } from "./features/pagebar.js";
 import { getValue, h, deepMerge } from "./util.js";
 import * as gData from "./grid/data.js";
@@ -1502,5 +1504,13 @@ export class PyoGrid {
   }
 }
 
+// 정적 속성: ES 모듈과 <script> 빌드에서 같다. index.js를 거치지 않고 원래 모듈에서 가져온다 (grid.js ↔ index.js 순환 방지).
+/** 이름으로 쓰는 formatter 등록 (formatter: "yn") */
 PyoGrid.formatters = formatters;
 PyoGrid.parseWidth = parseWidth;
+/** 입력 편집기 등록 (editor: { type: "upper" }) */
+PyoGrid.editors = editorTypes;
+/** 합계 계산기 등록 (collector: "nonZeroCount") */
+PyoGrid.collectors = userCollectors;
+/** 언어별 기본 문구. 언어를 더할 때 여기에 넣는다 */
+PyoGrid.locales = locales;

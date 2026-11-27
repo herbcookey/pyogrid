@@ -996,7 +996,7 @@ The rows in `getChanges()` are shallow copies: top-level properties are copied, 
 
 ## Global extensions
 
-The `<script>` build attaches these to `PyoGrid`:
+In both the `<script>` build and `import { PyoGrid } from "pyogrid"`, `PyoGrid.formatters`, `PyoGrid.editors`, `PyoGrid.collectors`, and `PyoGrid.locales` are available:
 
 ```js
 // Register a formatter: use it with formatter: "yn"
@@ -1021,15 +1021,16 @@ PyoGrid.editors.upper = {
 
 | Name | Description |
 |---|---|
-| `PyoGrid.version` | |
+| `PyoGrid.formatters` / `PyoGrid.editors` / `PyoGrid.collectors` | Registries for named formatters, input editors, and footer collectors. |
 | `PyoGrid.locales` | Built-in text per language. Add a language here; see [Localization](#localization) |
+| `PyoGrid.version` | |
 | `PyoGrid.escapeHtml(v)` | Escape HTML |
 | `PyoGrid.formatNumber(n, locale?)` | Thousands separators, up to two decimal places, in `locale` (default `"en"`) |
 | `PyoGrid.sortRows(rows, sort, compare?, locale?)` | Sort an array with the grid's rules (returns a new array) |
 | `PyoGrid.util.getValue(row, key)` / `setValue(row, key, v)` | Read and write path keys |
 | `PyoGrid.util.toNumber(v)` | "1,200" → 1200; null if not a number |
 
-The ES module exports the same things by name: `formatters`, `editorTypes`, `userCollectors`, `escapeHtml`, `sortRows`, `parseTSV`, `buildTSV`, `locales`, and more (see `src/index.js`). Exports not named in this README are not covered by [Stability](#stability).
+`PyoGrid.version`, `escapeHtml`, `formatNumber`, `sortRows`, and `util` exist only in the `<script>` build. In the ES module, import `version`, `escapeHtml`, `formatNumber`, `sortRows`, `getValue`, `setValue`, and `toNumber` by name. The ES module exports the same things by name: `formatters`, `editorTypes`, `userCollectors`, `escapeHtml`, `sortRows`, `parseTSV`, `buildTSV`, `locales`, and more (see `src/index.js`). Exports not named in this README are not covered by [Stability](#stability).
 
 ## Theming
 
