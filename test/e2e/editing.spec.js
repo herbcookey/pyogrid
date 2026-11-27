@@ -84,7 +84,8 @@ test("일자: 숫자만 쳐도 하이픈, 잘못된 날짜는 저장 안 됨, �
   expect((await row(page, 1)).dt).toBe("");
   await page.keyboard.press("Backspace");
   await page.keyboard.press("Backspace");
-  await expect(input(page)).toHaveValue("2026-02");
+  // 끝의 구분자는 지우지 않는다 ("2026-1-5"처럼 한 자리 월·일을 이어 칠 수 있게 친 구분자를 유지한다)
+  await expect(input(page)).toHaveValue("2026-02-");
   await page.keyboard.type("28");
   await page.keyboard.press("Enter");
   expect((await row(page, 1)).dt).toBe("2026-02-28");
