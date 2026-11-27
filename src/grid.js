@@ -425,7 +425,7 @@ export class PyoGrid {
     }
     this.leaves.forEach((leaf, i) => {
       const w = st.widths[leaf.def.key];
-      if (typeof w === "number" && w > 10) this._userWidths[i] = w;
+      if (typeof w === "number" && Number.isFinite(w) && w >= this.options.minColumnWidth) this._userWidths[i] = w;
     });
     if (!this.options.tree && st.sort.length) {
       const ok = st.sort.filter((s) => {

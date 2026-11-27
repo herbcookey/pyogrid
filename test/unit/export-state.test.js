@@ -170,7 +170,7 @@ describe("컬럼 너비·정렬 기억", () => {
     expect(g.getColumnWidths()[0]).toBe(150);
   });
 
-  it("정렬할 수 없게 바뀐 컬럼, 10px 이하 너비, 깨진 저장값은 무시. resetState", () => {
+  it("정렬할 수 없게 바뀐 컬럼, 최소 너비보다 작은 너비, 깨진 저장값은 무시. resetState", () => {
     localStorage.setItem(storageKey("t3"), JSON.stringify({ widths: { a: 5, b: 99 }, sort: [{ key: "a", dir: "asc" }, { key: "zz", dir: "asc" }] }));
     const g = new PyoGrid(host, { columns: [{ key: "a", width: 80, sortable: false }, { key: "b", width: 80 }], stateKey: "t3" });
     expect(g.getColumnWidths()).toEqual([80, 99]);
@@ -179,6 +179,21 @@ describe("컬럼 너비·정렬 기억", () => {
     expect(localStorage.getItem(storageKey("t3"))).toBeNull();
     localStorage.setItem(storageKey("t4"), "{깨짐");
     expect(() => new PyoGrid(document.body.appendChild(document.createElement("div")), { columns: cols(), stateKey: "t4" })).not.toThrow();
+  });
+
+  it("최소 너비(minColumnWidth)까지 줄인 너비도 되살린다", () => {
+    const g1 = new PyoGrid(host, { columns: cols(), stateKey: "t5" });
+    g1.setColumnWidth(0, 10);
+    expect(g1.getColumnWidths()[0]).toBe(10);
+    expect(JSON.parse(localStorage.getItem(storageKey("t5"))).widths).toEqual({ a: 10 });
+    g1.destroy();
+    const g2 = new PyoGrid(host, { columns: cols(), stateKey: "t5" });
+    expect(g2.getColumnWidths()).toEqual([10, 80]);
+    g2.destroy();
+    // 최소 너비는 옵션을 따른다: 30이면 30은 되살리고 29는 버린다
+    localStorage.setItem(storageKey("t6"), JSON.stringify({ widths: { a: 30, b: 29 }, sort: [] }));
+    const g3 = new PyoGrid(host, { columns: cols(), stateKey: "t6", minColumnWidth: 30 });
+    expect(g3.getColumnWidths()).toEqual([30, 80]);
   });
 
   it("stateKey가 없으면 저장하지 않는다", () => {
