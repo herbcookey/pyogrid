@@ -47,7 +47,7 @@
 | `selectionSummary` | `true` | 셀을 둘 이상 고르면 아래 바에 개수·합계·평균을 보여 줍니다. 숫자, 또는 숫자 컬럼(money formatter, number·money 편집기, 컬럼 `numeric: true`)의 숫자 글자만 더하므로 바코드·품번 같은 코드는 빠집니다 |
 | `sortable` | `false` | 헤더를 눌러 정렬 (컬럼의 `sortable`이 우선) |
 | `multiSort` | `false` | 누른 순서대로 여러 컬럼으로 정렬 |
-| `sortCompare` | `"smart"` | `"smart"`: "1,200" 같은 숫자 글자는 숫자로 비교하고, 글자는 그리드 `locale`의 자연 정렬, 빈 값은 늘 맨 뒤. `"plain"`: 값을 그대로 비교 (타입이 다르면 글자로 바꿔 비교). 또는 함수 `(a, b) => number` |
+| `sortCompare` | `"smart"` | `"smart"`: "1,200" 같은 숫자 글자는 숫자로 비교하고, 글자는 그리드 `locale`의 자연 정렬, 숫자는 숫자가 아닌 글자보다 늘 앞(`-10`, `-5`, `-7a`), 빈 값은 늘 맨 뒤. `"plain"`: 값을 그대로 비교 (타입이 다르면 글자로 바꿔 비교). 또는 함수 `(a, b) => number` |
 | `remoteSort` | `false` | true면 행 순서는 그대로 두고 `sortchange`만 알립니다 (서버에서 정렬) |
 
 ### 편집과 클립보드

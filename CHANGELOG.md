@@ -10,6 +10,8 @@ The JavaScript API gains new options, methods, and fields (see Added and Changed
 
 - **In a tree, `removeRows` also takes out the descendants.** It used to take out only the rows you named, so removing a parent left its children at the top level (depth 0) and its grandchildren one level up. Now it takes the whole subtree, as `deleteRows` does. The `rowsremove` event's `rows` includes the descendants, and with `{ undoable: true }` they are recorded in the same step, so one Ctrl+Z brings them all back under the same parent. Without a `tree` option nothing changes.
 
+- **`sortCompare: "smart"` puts numbers before text that is not a number.** Comparing two numbers used numbers and comparing a number with text used the text collator, so `"-10"`, `"-5"`, `"-7a"` could sort three different ways depending on the input order. Now a number (or numeric string like `"1,200"`) always comes before text that is not a number when ascending (after it when descending); two numbers compare as numbers, two texts as before (natural sort in the grid's `locale`), and empty values stay last. **The order can change on screens that mix numbers and text:** `"2"`, `"9a"`, `"10"` used to sort as `2, 9a, 10` (a number next to text was compared as text) and now sort as `2, 10, 9a`. The filter popup's value list uses the same rule (`compareSmart`).
+
 ### Type changes that can show new compile errors
 
 TypeScript code that only uses what the README documents keeps compiling. These now fail to compile, because the types used to be `any` or `Function`:

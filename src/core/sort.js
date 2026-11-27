@@ -32,19 +32,27 @@ export function collatorFor(locale = "en") {
 const isEmpty = (v) => v === null || v === undefined || v === "";
 
 /**
- * 정렬용 값 비교.
+ * 정렬용 값 비교. sortRows의 smart 모드와 같은 규칙이다.
  * - 둘 다 숫자(또는 "1,200" 같은 숫자 문자열)면 숫자로
- * - 아니면 자연 정렬 (Intl.Collator, numeric)
+ * - 숫자와 숫자가 아닌 글자는 숫자가 앞 (그래야 a<b, b<c면 a<c가 된다)
+ * - 둘 다 글자면 자연 정렬 (Intl.Collator, numeric)
  * 빈 값은 sortRows가 따로 맨 뒤로 보낸다.
  * @param {any} a
  * @param {any} b
  * @param {string} [locale]
  */
 export function compareSmart(a, b, locale) {
-  const na = toNumber(a);
-  const nb = toNumber(b);
-  if (na !== null && nb !== null) return na < nb ? -1 : na > nb ? 1 : 0;
-  return compareText(String(a), String(b), collatorFor(locale));
+  return compareDecorated(toNumber(a), toNumber(b), String(a), String(b), collatorFor(locale));
+}
+
+/**
+ * smart 비교의 본체. 숫자(n, 아니면 null)와 글자(s)를 미리 만들어 받는다.
+ * @param {number|null} na @param {number|null} nb @param {string} sa @param {string} sb @param {Intl.Collator|null} col
+ */
+function compareDecorated(na, nb, sa, sb, col) {
+  if (na !== null) return nb !== null ? (na < nb ? -1 : na > nb ? 1 : 0) : -1;
+  if (nb !== null) return 1;
+  return compareText(sa, sb, col);
 }
 
 /** @param {string} sa @param {string} sb @param {Intl.Collator|null} col */
@@ -110,11 +118,7 @@ export function sortRows(rows, sort, mode = "smart", locale = "en") {
         if (ea && eb) continue;
         return ea ? 1 : -1;
       }
-      const na = x.n[k];
-      const nb = y.n[k];
-      let r;
-      if (na !== null && nb !== null) r = na < nb ? -1 : na > nb ? 1 : 0;
-      else r = compareText(x.s[k], y.s[k], col);
+      const r = compareDecorated(x.n[k], y.n[k], x.s[k], y.s[k], col);
       if (r) return r * dirs[k];
     }
     return x.i - y.i;

@@ -362,7 +362,7 @@ const changed: Order[] = grid.getModifiedRows();
 | `selectionSummary` | `true` | When two or more cells are selected, show count, sum, and average in the bottom bar. Only numbers, or numeric text in numeric columns (money formatter, number or money editor, or column `numeric: true`), are added up, so codes like barcodes and part numbers are left out |
 | `sortable` | `false` | Sort by clicking headers (column `sortable` takes precedence) |
 | `multiSort` | `false` | Sort by several columns, in the order they were clicked |
-| `sortCompare` | `"smart"` | `"smart"`: numeric strings like "1,200" compare as numbers, natural sort for text in the grid's `locale`, empty values always last. `"plain"`: compare values as they are (converted to strings if their types differ). Or a function `(a, b) => number` |
+| `sortCompare` | `"smart"` | `"smart"`: numeric strings like "1,200" compare as numbers, natural sort for text in the grid's `locale`, numbers always before text that is not a number (`-10`, `-5`, `-7a`), empty values always last. `"plain"`: compare values as they are (converted to strings if their types differ). Or a function `(a, b) => number` |
 | `remoteSort` | `false` | If true, rows keep their order and only `sortchange` fires (sort on the server) |
 
 ### Editing and clipboard

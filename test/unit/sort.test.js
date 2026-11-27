@@ -60,6 +60,42 @@ describe("sortRows plain (값 그대로 비교)", () => {
   });
 });
 
+describe("smart 정렬은 입력 순서와 관계없이 같은 결과 (숫자는 숫자가 아닌 글자보다 앞)", () => {
+  const permutations = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => permutations([...a.slice(0, i), ...a.slice(i + 1)]).map((p) => [x, ...p])));
+  const run = (values, dir = "asc") => permutations(values).map((p) => sortRows(p.map((v) => ({ v })), [{ key: "v", dir }]).map((r) => r.v));
+  it("'-10', '-5', '-7a'의 모든 순열이 같은 결과", () => {
+    const out = run(["-10", "-5", "-7a"]);
+    expect(out).toHaveLength(6);
+    for (const o of out) expect(o).toEqual(["-10", "-5", "-7a"]);
+    for (const o of run(["-10", "-5", "-7a"], "desc")) expect(o).toEqual(["-7a", "-5", "-10"]);
+  });
+  it("숫자·쉼표 숫자·글자가 섞여도 모든 순열이 같다 (숫자 먼저, 글자는 자연 정렬)", () => {
+    const values = ["10", "2", "1,200", "가", "abc", "항목2"];
+    const outs = run(values);
+    expect(outs).toHaveLength(720);
+    for (const o of outs) expect(o).toEqual(["2", "10", "1,200", "abc", "가", "항목2"]);
+  });
+  it("빈 값은 오름·내림 모두 맨 뒤", () => {
+    const rows = [{ v: null }, { v: "b" }, { v: "-5" }, { v: "" }];
+    expect(sortRows(rows, [{ key: "v", dir: "asc" }]).map((r) => r.v)).toEqual(["-5", "b", null, ""]);
+    expect(sortRows(rows, [{ key: "v", dir: "desc" }]).map((r) => r.v)).toEqual(["b", "-5", null, ""]);
+  });
+  it("compareSmart도 같은 규칙이고 순환하지 않는다", () => {
+    expect(compareSmart("-10", "-5")).toBeLessThan(0);
+    expect(compareSmart("-5", "-7a")).toBeLessThan(0);
+    expect(compareSmart("-10", "-7a")).toBeLessThan(0);
+    expect(compareSmart("-7a", "-10")).toBeGreaterThan(0);
+    expect(compareSmart("5", "5")).toBe(0);
+    const vals = ["-10", "-5", "-7a", "abc", "1,200", "항목2", "항목10"];
+    const sorted = (list) => list.slice().sort((a, b) => compareSmart(a, b));
+    for (const p of permutations(vals.slice(0, 6))) expect(sorted([...p, vals[6]])).toEqual(sorted(vals));
+  });
+  it("기존 규칙: 자연 정렬과 쉼표 숫자", () => {
+    expect(sortRows([{ v: "항목10" }, { v: "항목2" }], [{ key: "v", dir: "asc" }]).map((r) => r.v)).toEqual(["항목2", "항목10"]);
+    expect(sortRows([{ v: "1,200" }, { v: "300" }], [{ key: "v", dir: "asc" }]).map((r) => r.v)).toEqual(["300", "1,200"]);
+  });
+});
+
 describe("nextSortDir: 없음 → desc → asc → 없음", () => {
   it("순환", () => {
     expect(nextSortDir(undefined)).toBe("desc");
