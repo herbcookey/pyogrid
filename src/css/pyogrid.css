@@ -30,6 +30,10 @@
   --pyo-scroll-thumb-hover: #98a2b3;
 
   position: relative;
+  /* 안쪽 z-index(고정 헤더·고정 컬럼·입력칸)를 그리드 안에 가둔다.
+     없으면 z-index가 낮은 페이지 팝업(jQuery UI 달력 등)이 그리드 헤더 아래로 깔린다.
+     그리드 자체 팝업(편집기 달력, 필터)은 document.body에 붙으므로 영향이 없다. */
+  isolation: isolate;
   box-sizing: border-box;
   height: 100%;
   overflow: hidden;
