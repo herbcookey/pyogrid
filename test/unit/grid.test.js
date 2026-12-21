@@ -268,6 +268,10 @@ describe("컬럼 추가·삭제·너비", () => {
 describe("같은 요소에 그리드를 다시 만들기", () => {
   const cols = () => [{ key: "id", label: "ID", width: 80 }];
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("앞 인스턴스를 먼저 destroy하고 .pyo 루트는 하나만 남는다", () => {
     const g1 = new PyoGrid(host, { columns: cols() });
     const g2 = new PyoGrid(host, { columns: cols() });
@@ -275,6 +279,7 @@ describe("같은 요소에 그리드를 다시 만들기", () => {
     expect(g2._destroyed).toBe(false);
     expect(host.querySelectorAll(".pyo").length).toBe(1);
     expect(host.classList.contains("pyo-host")).toBe(true);
+    g2.destroy();
   });
 
   it("앞 인스턴스의 리스너와 ResizeObserver가 남지 않는다", () => {
@@ -286,7 +291,6 @@ describe("같은 요소에 그리드를 다시 만들기", () => {
     expect(rmDoc.mock.calls.some(([type, fn]) => type === "scroll" && fn === onMove)).toBe(true);
     if (roDisconnect) expect(roDisconnect).toHaveBeenCalled();
     g2.destroy();
-    vi.restoreAllMocks();
   });
 
   it("새 그리드가 정상 동작한다", () => {
@@ -295,6 +299,7 @@ describe("같은 요소에 그리드를 다시 만들기", () => {
     g2.setData([{ id: 1 }, { id: 2 }]);
     expect(g2.getRows().length).toBe(2);
     expect(cellsOf(g2, 1)[0].textContent).toBe("2");
+    g2.destroy();
   });
 
   it("새 그리드를 destroy한 뒤 다시 만들 수 있고, 옛 인스턴스의 destroy는 새 그리드를 건드리지 않는다", () => {
