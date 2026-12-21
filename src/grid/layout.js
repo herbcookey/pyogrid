@@ -423,8 +423,30 @@ export function _setColumnsInternal(grid, columns) {
 }
 
 /**
- * 잎 컬럼 중 key가 같은 것이 있으면 한 번 알린다. 동작은 바꾸지 않는다 (너비 기억·순서·필터·정렬이 key 기준이라
- * 겹치면 서로 섞인다). 같은 그리드에서 이미 알린 key는 다시 알리지 않고, key가 없는 컬럼은 세지 않는다.
+ * 컬럼 정의를 위에서 아래로, 왼쪽부터 따라가며 잎 정의(columns가 배열이 아닌 것)를 모은다.
+ * hidden 여부와 상관없이 모으고, 객체가 아닌 원소(null 등)는 건너뛴다.
+ * @param {any} defs
+ * @returns {ColumnDef[]}
+ */
+function _leafDefs(defs) {
+  /** @type {ColumnDef[]} */
+  const out = [];
+  const walk = (/** @type {any} */ list) => {
+    if (!Array.isArray(list)) return;
+    for (const def of list) {
+      if (!def || typeof def !== "object") continue;
+      if (Array.isArray(def.columns)) walk(def.columns);
+      else out.push(def);
+    }
+  };
+  walk(defs);
+  return out;
+}
+
+/**
+ * 잎 컬럼 정의 중 key가 같은 것이 있으면 한 번 알린다. 동작은 바꾸지 않는다 (너비 기억·순서·필터·정렬이 key 기준이라
+ * 겹치면 서로 섞인다). hidden 컬럼과 hidden 묶음 안의 잎도 센다 (hidden을 풀면 그때 섞이므로).
+ * 같은 그리드에서 이미 알린 key는 다시 알리지 않고, key가 없는 컬럼은 세지 않는다.
  * @template [Row=any]
  * @param {Grid<Row>} grid
  * @returns {void}
@@ -434,8 +456,8 @@ function _warnDuplicateKeys(grid) {
   const seen = new Set();
   /** @type {string[]} */
   const fresh = [];
-  for (const leaf of grid.leaves) {
-    const key = leaf.def.key;
+  for (const def of _leafDefs(grid.options.columns)) {
+    const key = def.key;
     if (key === undefined || key === null || key === "") continue;
     const k = String(key);
     if (!seen.has(k)) seen.add(k);

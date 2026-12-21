@@ -118,6 +118,44 @@ describe("같은 key의 컬럼은 한 번 알린다", () => {
     g.destroy();
   });
 
+  it("보이는 컬럼과 hidden 컬럼의 key가 같아도 한 번 알린다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "id" }, { key: "id", hidden: true }, { key: "name" }] });
+    expect(dupWarns().length).toBe(1);
+    expect(dupWarns()[0][0]).toContain('"id"');
+    expect(g.getColumnOrder()).toEqual(["id", "name"]);
+    g.destroy();
+  });
+
+  it("hidden 묶음 안의 잎과 바깥 잎의 key가 같아도 한 번 알린다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "a" }, { label: "G", hidden: true, columns: [{ key: "a" }, { key: "b" }] }] });
+    expect(dupWarns().length).toBe(1);
+    expect(dupWarns()[0][0]).toContain('"a"');
+    expect(dupWarns()[0][0]).not.toContain('"b"');
+    g.destroy();
+  });
+
+  it("hidden이 아닌 컬럼과 hidden 컬럼이 서로 다른 key면 알리지 않는다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "a" }, { key: "b", hidden: true }, { label: "G", hidden: true, columns: [{ key: "c" }] }] });
+    expect(dupWarns().length).toBe(0);
+    g.destroy();
+  });
+
+  it("null·undefined 원소와 빈 묶음이 있어도 예외 없이 센다", () => {
+    let g;
+    expect(() => (g = new PyoGrid(host, { columns: [{ key: "a" }, null, undefined, { label: "빈 묶음", columns: [] }, { key: "a", hidden: true }] }))).not.toThrow();
+    expect(dupWarns().length).toBe(1);
+    g.destroy();
+  });
+
+  it("알린 뒤 updateColumn으로 hidden을 풀어도 같은 key로 다시 알리지 않는다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "id" }, { key: "id", hidden: true }] });
+    expect(dupWarns().length).toBe(1);
+    g.updateColumn({ key: "id", hidden: false }, 1);
+    expect(g.getColumnOrder()).toEqual(["id", "id"]);
+    expect(dupWarns().length).toBe(1);
+    g.destroy();
+  });
+
   it("그리드마다 따로 센다", () => {
     const g1 = new PyoGrid(host, { columns: [{ key: "a" }, { key: "a" }] });
     const h2 = document.createElement("div");
