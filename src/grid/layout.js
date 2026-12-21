@@ -419,6 +419,33 @@ export function _setColumnsInternal(grid, columns) {
   grid.leaves = model.leaves;
   grid.headerCells = model.header;
   grid.headerDepth = model.depth;
+  _warnDuplicateKeys(grid);
+}
+
+/**
+ * 잎 컬럼 중 key가 같은 것이 있으면 한 번 알린다. 동작은 바꾸지 않는다 (너비 기억·순서·필터·정렬이 key 기준이라
+ * 겹치면 서로 섞인다). 같은 그리드에서 이미 알린 key는 다시 알리지 않고, key가 없는 컬럼은 세지 않는다.
+ * @template [Row=any]
+ * @param {Grid<Row>} grid
+ * @returns {void}
+ */
+function _warnDuplicateKeys(grid) {
+  /** @type {Set<string>} */
+  const seen = new Set();
+  /** @type {string[]} */
+  const fresh = [];
+  for (const leaf of grid.leaves) {
+    const key = leaf.def.key;
+    if (key === undefined || key === null || key === "") continue;
+    const k = String(key);
+    if (!seen.has(k)) seen.add(k);
+    else if (!grid._warnedDupKeys.has(k) && !fresh.includes(k)) fresh.push(k);
+  }
+  if (!fresh.length) return;
+  for (const k of fresh) grid._warnedDupKeys.add(k);
+  console.warn(
+    `[pyogrid] Duplicate column key ${fresh.map((k) => JSON.stringify(k)).join(", ")}. Column keys must be unique within a grid: column width memory, column order, filters, and sort use the key, so columns that share one are mixed up.`,
+  );
 }
 
 /**

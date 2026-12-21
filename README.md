@@ -435,7 +435,7 @@ const changed: Order[] = grid.getModifiedRows();
 
 | Property | Description |
 |---|---|
-| `key` | Row property to read and write. Without it the cell is empty (useful for formatter-only cells) |
+| `key` | Row property to read and write. Without it the cell is empty (useful for formatter-only cells). Must be unique within a grid: column widths, order, filters, and sort are kept by key, so columns that share one are mixed up (the grid logs a warning once and keeps working) |
 | `label` | Header text, inserted as text. With `html: true` it is inserted as HTML |
 | `width` | Numbers, `"120"`, and `"50px"` are pixels; `"*"` shares the remaining width; `"30%"` is relative to the grid width. Defaults to `defaultColumnWidth` |
 | `align`, `headerAlign` | `"left"`, `"center"`, or `"right"` |

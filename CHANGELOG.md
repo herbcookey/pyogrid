@@ -11,6 +11,8 @@ All notable changes to pyogrid. Versions follow [semver](https://semver.org/); b
 
 - **`grid.on()` accepts event names that exist on `Object.prototype`.** `grid.on("constructor", fn)`, `grid.on("toString", fn)`, and `grid.on("__proto__", fn)` threw `TypeError: this._handlers[name].push is not a function`, because the handler lists were kept in a plain object and the name found the inherited value. The lists now live in an object without a prototype (also after `destroy()`), so `on`, `off`, `emit`, and `emitCancelable` work with any name. Names the grid emits are unchanged.
 
+- **Columns that share a `key` are reported once.** `setColumns([{ key: "id" }, { key: "id" }])` was accepted without any message, and `getColumnOrder()` returned `["id", "id"]`; saved widths, column order, filters, and sort are all kept by `key`, so the two columns were mixed up. The grid now logs one `console.warn` (`[pyogrid] Duplicate column key "id". ...`) with the repeated keys when leaf columns share a `key`, and does not repeat it for the same key on the same grid. Behavior is unchanged: nothing throws, and columns without a `key` are not counted. The README now says a column `key` must be unique within a grid.
+
 ## 0.10.1
 
 Fixes bugs found after 0.10.0. Two of the fixes change results you can see: `removeRows` in a tree now also takes out the descendants, and `sortCompare: "smart"` can sort columns that mix numbers and text in a different order (see Fixed).

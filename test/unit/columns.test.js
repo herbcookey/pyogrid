@@ -1,5 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { buildColumnModel, computeWidths, parseWidth } from "../../src/core/columns.js";
+import { PyoGrid } from "../../src/grid.js";
+import { mockLayout, unmockLayout } from "./helpers.js";
 
 describe("buildColumnModel", () => {
   const defs = [
@@ -60,5 +62,70 @@ describe("parseWidth / computeWidths", () => {
   });
   it("사용자 조절 너비가 우선", () => {
     expect(computeWidths(leaves([100, "*"]), 500, { override: { 0: 200 } })).toEqual([200, 300]);
+  });
+});
+
+describe("같은 key의 컬럼은 한 번 알린다", () => {
+  let host, warn;
+  beforeEach(() => {
+    mockLayout();
+    host = document.createElement("div");
+    document.body.append(host);
+    warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  });
+  afterEach(() => {
+    host.remove();
+    unmockLayout();
+    vi.restoreAllMocks();
+  });
+  const dupWarns = () => warn.mock.calls.filter((c) => String(c[0]).startsWith("[pyogrid] "));
+
+  it("생성할 때 겹친 key가 있으면 key를 넣어 한 번 경고하고 동작은 그대로다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "id" }, { key: "id" }, { key: "name" }] });
+    expect(dupWarns().length).toBe(1);
+    expect(dupWarns()[0][0]).toContain('"id"');
+    expect(dupWarns()[0][0]).not.toContain('"name"');
+    expect(g.getColumnOrder()).toEqual(["id", "id", "name"]);
+    g.destroy();
+  });
+
+  it("setColumns로 겹친 key를 넣어도 경고하고, 같은 그리드에서 같은 key로 되풀이하지 않는다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "a" }, { key: "b" }] });
+    expect(dupWarns().length).toBe(0);
+    g.setColumns([{ key: "id" }, { key: "id" }]);
+    expect(dupWarns().length).toBe(1);
+    expect(g.getColumnOrder()).toEqual(["id", "id"]);
+    g.setColumns([{ key: "id" }, { key: "id" }]);
+    g.setColumnOrder(["id", "id"]);
+    g.layout();
+    expect(dupWarns().length).toBe(1);
+    // 다른 key가 겹치면 그 key는 새로 알린다
+    g.setColumns([{ key: "id" }, { key: "id" }, { key: "x" }, { key: "x" }]);
+    expect(dupWarns().length).toBe(2);
+    expect(dupWarns()[1][0]).toContain('"x"');
+    g.destroy();
+  });
+
+  it("묶음 안의 잎 컬럼끼리 겹쳐도 알린다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "a" }, { label: "G", columns: [{ key: "a" }] }] });
+    expect(dupWarns().length).toBe(1);
+    g.destroy();
+  });
+
+  it("key가 유일하거나 없으면 알리지 않는다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "a" }, { key: "b" }, { label: "x" }, { label: "y" }, { formatter: () => "" }, { formatter: () => "" }] });
+    expect(dupWarns().length).toBe(0);
+    g.destroy();
+  });
+
+  it("그리드마다 따로 센다", () => {
+    const g1 = new PyoGrid(host, { columns: [{ key: "a" }, { key: "a" }] });
+    const h2 = document.createElement("div");
+    document.body.append(h2);
+    const g2 = new PyoGrid(h2, { columns: [{ key: "a" }, { key: "a" }] });
+    expect(dupWarns().length).toBe(2);
+    g1.destroy();
+    g2.destroy();
+    h2.remove();
   });
 });

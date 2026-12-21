@@ -363,6 +363,8 @@ export class PyoGrid {
     this._colDragCleanup = null;
     /** @type {string[]|null} 컬럼 화면 순서 (잎 key, 숨긴 컬럼 포함). null이면 정의 순서 */
     this._order = null;
+    /** @type {Set<string>} 이미 겹친다고 알린 컬럼 key (같은 key를 되풀이해 알리지 않는다) */
+    this._warnedDupKeys = new Set();
 
     this._buildDom();
     /** 실행 취소 기록 */
