@@ -312,6 +312,7 @@ describe("같은 요소에 그리드를 다시 만들기", () => {
     g3.destroy();
   });
 });
+
 describe("destroy 뒤의 동작", () => {
   const make = () => {
     const g = new PyoGrid(host, { columns: [{ key: "id", label: "ID", width: 80, editor: { type: "text" } }, { key: "name", label: "이름", width: 80, editor: { type: "text" } }] });
