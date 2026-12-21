@@ -12,6 +12,27 @@ export function storageKey(stateKey) {
 }
 
 /**
+ * 저장된 값이 {key: string, dir: "asc"|"desc"} 모양인가 (깨진 값이 생성자까지 가지 않게 읽을 때 거른다)
+ * @param {any} x
+ * @returns {boolean}
+ */
+function isSortItem(x) {
+  return !!x && typeof x === "object" && typeof x.key === "string" && (x.dir === "asc" || x.dir === "desc");
+}
+
+/**
+ * 너비는 {키: 유한한 숫자}인 항목만 남긴다. 배열·null·문자열은 빈 객체
+ * @param {any} w
+ * @returns {Record<string, number>}
+ */
+function cleanWidths(w) {
+  /** @type {Record<string, number>} */
+  const out = {};
+  if (!w || typeof w !== "object" || Array.isArray(w)) return out;
+  for (const k of Object.keys(w)) if (typeof w[k] === "number" && Number.isFinite(w[k])) out[k] = w[k];
+  return out;
+}
+/**
  * @param {string|null} key
  * @returns {{widths: Record<string, number>, sort: {key: string, dir: "asc"|"desc"}[], order: string[]|null}|null}
  */
@@ -21,8 +42,8 @@ export function loadState(key) {
     const s = JSON.parse(window.localStorage.getItem(key) || "null");
     if (!s || typeof s !== "object") return null;
     return {
-      widths: s.widths && typeof s.widths === "object" ? s.widths : {},
-      sort: Array.isArray(s.sort) ? s.sort : [],
+      widths: cleanWidths(s.widths),
+      sort: Array.isArray(s.sort) ? s.sort.filter(isSortItem).map((/** @type {any} */ x) => ({ key: x.key, dir: x.dir })) : [],
       order: Array.isArray(s.order) ? s.order.filter((/** @type {any} */ k) => typeof k === "string") : null,
     };
   } catch (e) {

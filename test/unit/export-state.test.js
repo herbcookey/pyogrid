@@ -202,3 +202,54 @@ describe("컬럼 너비·정렬 기억", () => {
     expect(localStorage.length).toBe(0);
   });
 });
+
+describe("저장된 상태가 깨져 있어도 생성자는 예외 없이 끝난다", () => {
+  let host;
+  beforeEach(() => {
+    mockLayout();
+    localStorage.clear();
+    host = document.createElement("div");
+    document.body.append(host);
+  });
+  afterEach(() => {
+    host.remove();
+    unmockLayout();
+  });
+
+  const cols = () => [
+    { key: "a", label: "A", width: 80, sortable: true },
+    { key: "b", label: "B", width: 80, sortable: true },
+  ];
+  const make = (state, extra = {}) => {
+    localStorage.setItem(storageKey("bad"), typeof state === "string" ? state : JSON.stringify(state));
+    return new PyoGrid(host, { columns: cols(), stateKey: "bad", ...extra });
+  };
+
+  it.each([
+    [{ sort: [null] }],
+    [{ sort: [1, "x"] }],
+    [{ sort: [{ key: 1, dir: "asc" }, { key: "a" }, { dir: "asc" }, []] }],
+    [{ widths: { a: "abc" } }],
+    [{ widths: [1, 2] }],
+    [{ widths: null, sort: "a", order: 3 }],
+    [{ widths: { a: null, b: {} } }],
+  ])("%j", (state) => {
+    let g;
+    expect(() => (g = make(state))).not.toThrow();
+    expect(g.getColumnWidths()).toEqual([80, 80]);
+    expect(g.getSort()).toEqual([]);
+    g.destroy();
+  });
+
+  it("올바른 항목은 깨진 항목 옆에서도 되살아난다", () => {
+    const g = make({ sort: [null, { key: "b", dir: "desc" }, 5, { key: "a", dir: "up" }], widths: { a: "abc", b: 120, c: NaN } });
+    expect(g.getSort()).toEqual([{ key: "b", dir: "desc" }]);
+    expect(g.getColumnWidths()).toEqual([80, 120]);
+    g.destroy();
+  });
+
+  it("JSON이 아니거나 배열인 값도 예외 없이 지나간다", () => {
+    expect(() => make("{not json").destroy()).not.toThrow();
+    expect(() => make([1, 2]).destroy()).not.toThrow();
+  });
+});
