@@ -7,6 +7,8 @@ All notable changes to pyogrid. Versions follow [semver](https://semver.org/); b
 ### Fixed
 
 - **A damaged saved state no longer stops the grid from being created.** With `stateKey`, a stored value such as `{"sort":[null]}` made `new PyoGrid(...)` throw `TypeError` (`Cannot read properties of null (reading 'key')`), and the screen stayed broken for as long as the value stayed in `localStorage`. The stored state is now checked when it is read: only sort items shaped `{ key: string, dir: "asc" | "desc" }` and widths that are finite numbers are kept, and anything else (`null`, numbers, arrays in place of an object) is ignored. Valid items next to damaged ones are still restored.
+- **Creating a grid on an element that already has one now destroys the old grid first.** `new PyoGrid(el, ...)` on an element where the previous grid was not destroyed replaced the DOM but left the old grid's document `scroll` listener, window `resize` listener, and `ResizeObserver` running, and its `_destroyed` stayed `false`. The grid now remembers which instance lives in each element (a `WeakMap`) and calls its `destroy()` before building the new DOM; `destroy()` forgets the element only when the instance is still the one registered, so destroying an old instance later does not touch the new grid.
+
 ## 0.10.1
 
 Fixes bugs found after 0.10.0. Two of the fixes change results you can see: `removeRows` in a tree now also takes out the descendants, and `sortCompare: "smart"` can sort columns that mix numbers and text in a different order (see Fixed).

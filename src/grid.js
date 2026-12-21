@@ -254,6 +254,9 @@ const DEFAULTS = {
 
 let uid = 0;
 
+/** 요소마다 살아 있는 그리드. 같은 요소에 다시 만들 때 앞 그리드를 먼저 정리한다 */
+const instances = new WeakMap();
+
 /**
  * 데이터 그리드. Row는 행 객체의 타입이다 (주지 않으면 any).
  * @template [Row=any]
@@ -266,6 +269,9 @@ export class PyoGrid {
   constructor(target, options = {}) {
     const el = typeof target === "string" ? document.querySelector(target) : target;
     if (!el || !(el instanceof HTMLElement)) throw new Error("PyoGrid: target element not found.");
+    // destroy()가 el.innerHTML과 pyo-host를 지우므로 새 DOM을 만들기 전에 부른다
+    const prev = instances.get(el);
+    if (prev) prev.destroy();
     this.id = "pyo" + ++uid;
     /** @type {HTMLElement} */
     this.target = el;
@@ -371,6 +377,7 @@ export class PyoGrid {
     this._setColumnsInternal(this.options.columns);
     this._restoreState();
     this.layout();
+    instances.set(el, this);
   }
 
   /* ==================================================================
@@ -1261,6 +1268,7 @@ export class PyoGrid {
     this.el.scroll.removeEventListener("scroll", this._onScroll);
     document.removeEventListener("scroll", this._onAnyMove, { capture: true });
     window.removeEventListener("resize", this._onAnyMove);
+    if (instances.get(this.target) === this) instances.delete(this.target);
     this.target.innerHTML = "";
     this.target.classList.remove("pyo-host");
     this._rowEls.clear();

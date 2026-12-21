@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { PyoGrid } from "../../src/grid.js";
 
 // jsdom은 레이아웃을 계산하지 않으므로 그리드가 읽는 크기만 흉내 낸다.
@@ -262,5 +262,53 @@ describe("컬럼 추가·삭제·너비", () => {
     expect(host.innerHTML).toBe("");
     expect(host.classList.contains("pyo-host")).toBe(false);
     grid.destroy();
+  });
+});
+
+describe("같은 요소에 그리드를 다시 만들기", () => {
+  const cols = () => [{ key: "id", label: "ID", width: 80 }];
+
+  it("앞 인스턴스를 먼저 destroy하고 .pyo 루트는 하나만 남는다", () => {
+    const g1 = new PyoGrid(host, { columns: cols() });
+    const g2 = new PyoGrid(host, { columns: cols() });
+    expect(g1._destroyed).toBe(true);
+    expect(g2._destroyed).toBe(false);
+    expect(host.querySelectorAll(".pyo").length).toBe(1);
+    expect(host.classList.contains("pyo-host")).toBe(true);
+  });
+
+  it("앞 인스턴스의 리스너와 ResizeObserver가 남지 않는다", () => {
+    const rmDoc = vi.spyOn(document, "removeEventListener");
+    const g1 = new PyoGrid(host, { columns: cols() });
+    const onMove = g1._onAnyMove;
+    const roDisconnect = g1._ro ? vi.spyOn(g1._ro, "disconnect") : null;
+    const g2 = new PyoGrid(host, { columns: cols() });
+    expect(rmDoc.mock.calls.some(([type, fn]) => type === "scroll" && fn === onMove)).toBe(true);
+    if (roDisconnect) expect(roDisconnect).toHaveBeenCalled();
+    g2.destroy();
+    vi.restoreAllMocks();
+  });
+
+  it("새 그리드가 정상 동작한다", () => {
+    new PyoGrid(host, { columns: cols() });
+    const g2 = new PyoGrid(host, { columns: cols() });
+    g2.setData([{ id: 1 }, { id: 2 }]);
+    expect(g2.getRows().length).toBe(2);
+    expect(cellsOf(g2, 1)[0].textContent).toBe("2");
+  });
+
+  it("새 그리드를 destroy한 뒤 다시 만들 수 있고, 옛 인스턴스의 destroy는 새 그리드를 건드리지 않는다", () => {
+    const g1 = new PyoGrid(host, { columns: cols() });
+    const g2 = new PyoGrid(host, { columns: cols() });
+    g1.destroy();
+    expect(g2._destroyed).toBe(false);
+    expect(host.querySelectorAll(".pyo").length).toBe(1);
+    g2.destroy();
+    expect(host.innerHTML).toBe("");
+    const g3 = new PyoGrid(host, { columns: cols() });
+    expect(g2._destroyed).toBe(true);
+    expect(g3._destroyed).toBe(false);
+    expect(host.querySelectorAll(".pyo").length).toBe(1);
+    g3.destroy();
   });
 });
