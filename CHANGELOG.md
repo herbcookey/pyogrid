@@ -2,7 +2,7 @@
 
 All notable changes to pyogrid. Versions follow [semver](https://semver.org/); before 1.0, a minor release (0.x.0) may include breaking changes, which are listed first.
 
-## Unreleased
+## 0.10.2
 
 ### Fixed
 - **A damaged saved state no longer stops the grid from being created.** With `stateKey`, a stored value such as `{"sort":[null]}` made `new PyoGrid(...)` throw `TypeError` (`Cannot read properties of null (reading 'key')`), and the screen stayed broken for as long as the value stayed in `localStorage`. The stored state is now checked when it is read: only sort items shaped `{ key: string, dir: "asc" | "desc" }` and widths that are finite numbers are kept, and anything else (`null`, numbers, arrays in place of an object) is ignored. Valid items next to damaged ones are still restored.
