@@ -679,7 +679,7 @@ Most methods return the grid, so calls can be chained (`grid.setData(rows).scrol
 | `getExportData()` | The table to export (`{rows, merges, widths, headerRows}`) |
 | `resetState()` | Forget saved widths, order, and sort |
 | `on(name, fn)` / `off(name, fn?)` | Events |
-| `destroy()` | Remove the grid and its listeners |
+| `destroy()` | Remove the grid and its listeners. Do not use the grid after this. Calling its methods does not throw, but nothing happens on screen (`startEdit()` returns `false` and `focus()` does nothing) |
 
 ## Events
 

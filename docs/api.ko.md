@@ -269,7 +269,7 @@
 | `getExportData()` | 내보낼 표 (`{rows, merges, widths, headerRows}`) |
 | `resetState()` | 저장한 너비·순서와 정렬을 잊습니다 |
 | `on(name, fn)` / `off(name, fn?)` | 이벤트 |
-| `destroy()` | 그리드와 리스너를 없앱니다 |
+| `destroy()` | 그리드와 리스너를 없앱니다. 이 뒤에는 그리드를 쓰지 않습니다. 메서드를 불러도 예외는 나지 않지만 화면에는 아무 일도 일어나지 않습니다 (`startEdit()`은 `false`를 돌려주고 `focus()`는 아무것도 하지 않습니다) |
 
 ## 이벤트
 <!-- en: Events -->

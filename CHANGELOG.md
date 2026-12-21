@@ -13,6 +13,8 @@ All notable changes to pyogrid. Versions follow [semver](https://semver.org/); b
 
 - **Columns that share a `key` are reported once.** `setColumns([{ key: "id" }, { key: "id" }])` was accepted without any message, and `getColumnOrder()` returned `["id", "id"]`; saved widths, column order, filters, and sort are all kept by `key`, so the two columns were mixed up. The grid now logs one `console.warn` (`[pyogrid] Duplicate column key "id". ...`) with the repeated keys when leaf columns share a `key`, and does not repeat it for the same key on the same grid. Behavior is unchanged: nothing throws, and columns without a `key` are not counted. The README now says a column `key` must be unique within a grid.
 
+- **After `destroy()`, `startEdit()` returns `false` and `focus()` does nothing.** `startEdit(0, 1)` on a destroyed grid returned `true` and created an editing state on the input box that had been taken out of the page. It now returns `false` and starts no edit, and `focus()` does nothing. The other methods still do not throw, and methods that read values are unchanged. The README says a destroyed grid is not to be used.
+
 ## 0.10.1
 
 Fixes bugs found after 0.10.0. Two of the fixes change results you can see: `removeRows` in a tree now also takes out the descendants, and `sortCompare: "smart"` can sort columns that mix numbers and text in a different order (see Fixed).

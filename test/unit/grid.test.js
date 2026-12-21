@@ -312,3 +312,45 @@ describe("같은 요소에 그리드를 다시 만들기", () => {
     g3.destroy();
   });
 });
+describe("destroy 뒤의 동작", () => {
+  const make = () => {
+    const g = new PyoGrid(host, { columns: [{ key: "id", label: "ID", width: 80, editor: { type: "text" } }, { key: "name", label: "이름", width: 80, editor: { type: "text" } }] });
+    g.setData(makeRows(3));
+    return g;
+  };
+
+  it("startEdit은 false를 돌려주고 편집을 시작하지 않는다", () => {
+    const g = make();
+    expect(g.startEdit(0, 1)).toBe(true);
+    g.cancelEdit();
+    g.destroy();
+    expect(g.startEdit(0, 1)).toBe(false);
+    expect(g.isEditing).toBe(false);
+    expect(g.startEdit(1, 0, { mode: "type", initial: "x" })).toBe(false);
+    expect(g.isEditing).toBe(false);
+  });
+
+  it("focus는 아무 일도 하지 않는다", () => {
+    const g = make();
+    g.destroy();
+    const before = document.activeElement;
+    expect(() => g.focus()).not.toThrow();
+    expect(g.focus()).toBe(g);
+    expect(document.activeElement).toBe(before);
+  });
+
+  it("그 밖의 메서드는 예외를 던지지 않고, 화면은 비어 있다", () => {
+    const g = make();
+    g.destroy();
+    expect(() => {
+      g.setData(makeRows(2));
+      g.layout();
+      g.refresh();
+      g.setRange(0, 0, 1, 1);
+      g.focus();
+      g.cancelEdit();
+      g.destroy();
+    }).not.toThrow();
+    expect(host.innerHTML).toBe("");
+  });
+});

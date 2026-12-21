@@ -946,6 +946,8 @@ export class PyoGrid {
    * @param {{mode?: "edit"|"type", initial?: string}} [opts]
    */
   startEdit(rowIndex, colIndex, opts) {
+    // destroy() 뒤에는 떼어 낸 입력칸에 편집 상태를 만들지 않는다
+    if (this._destroyed) return false;
     return this.editing.start(rowIndex, colIndex, opts);
   }
 
@@ -965,6 +967,7 @@ export class PyoGrid {
 
   /** 그리드에 키보드 포커스를 준다 */
   focus() {
+    if (this._destroyed) return this;
     this.editing.focus();
     return this;
   }
