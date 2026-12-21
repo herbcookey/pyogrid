@@ -118,3 +118,56 @@ describe("off", () => {
     expect(a).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Object.prototype에 있는 이름으로도 이벤트를 달고 뗀다", () => {
+  let host;
+  beforeEach(() => {
+    mockLayout();
+    host = document.createElement("div");
+    document.body.append(host);
+  });
+  afterEach(() => {
+    host.remove();
+    unmockLayout();
+  });
+
+  it.each(["constructor", "toString", "__proto__", "hasOwnProperty", "valueOf"])("%s: on → emit → off가 예외 없이 되고 핸들러가 불린다", (name) => {
+    const g = new PyoGrid(host, { columns: [{ key: "id" }] });
+    const fn = vi.fn();
+    expect(() => g.on(name, fn)).not.toThrow();
+    g.emit(name, { n: 1 });
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenCalledWith({ n: 1 });
+    expect(g.emitCancelable(name, 2)).toBe(true);
+    expect(fn).toHaveBeenCalledTimes(2);
+    g.off(name, fn);
+    g.emit(name);
+    expect(fn).toHaveBeenCalledTimes(2);
+    g.on(name, fn).on(name, () => false);
+    expect(g.emitCancelable(name)).toBe(false);
+    g.off(name);
+    g.emit(name);
+    expect(fn).toHaveBeenCalledTimes(3);
+    g.destroy();
+  });
+
+  it("등록하지 않은 prototype 이름을 emit·off·emitCancelable해도 예외가 없다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "id" }] });
+    for (const name of ["constructor", "toString", "__proto__"]) {
+      expect(() => {
+        g.emit(name);
+        g.emitCancelable(name);
+        g.off(name);
+        g.off(name, () => {});
+      }).not.toThrow();
+    }
+    expect(Object.prototype.hasOwnProperty.call({}, "polluted")).toBe(false);
+    g.destroy();
+  });
+
+  it("destroy 뒤에도 핸들러 목록은 prototype 없이 비워진다", () => {
+    const g = new PyoGrid(host, { columns: [{ key: "id" }] });
+    g.destroy();
+    expect(() => g.on("constructor", () => {})).not.toThrow();
+  });
+});

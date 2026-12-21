@@ -320,8 +320,8 @@ export class PyoGrid {
     this.page = null;
     /** @type {import("./core/range.js").CellRange|null} */
     this.range = null;
-    /** @type {Record<string, Function[]>} */
-    this._handlers = {};
+    /** @type {Record<string, Function[]>} prototype 없는 객체: 'constructor' 같은 이름도 이벤트 이름으로 쓴다 */
+    this._handlers = Object.create(null);
     /** @type {Record<number, number>} 사용자가 조절한 너비 (잎 순번 → px) */
     this._userWidths = {};
     /** @type {Map<number, HTMLElement>} */
@@ -1272,7 +1272,7 @@ export class PyoGrid {
     this.target.innerHTML = "";
     this.target.classList.remove("pyo-host");
     this._rowEls.clear();
-    this._handlers = {};
+    this._handlers = Object.create(null);
   }
 
   /* ==================================================================
